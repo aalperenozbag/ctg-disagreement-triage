@@ -1,0 +1,79 @@
+# CTG — Predicting Expert Disagreement
+
+Can cardiotocography (CTG) signals help predict which segments experts will score differently? This academic project evaluates whether those predictions can help prioritize segments for a second opinion when review capacity is limited.
+
+The project uses retrospective data to evaluate a review workflow. Implementation and experiments are planned, and results will be added after validation.
+
+## Data and prediction scenarios
+
+The [Fırat CTG dataset on Zenodo](https://doi.org/10.5281/zenodo.22894097) is the data source specified in the project brief. The brief describes **3,701 segments from 1,357 source recordings**, each with three expert scores and 1,024 samples per channel at 1 Hz. The channels are fetal heart rate (FHR), uterine activity (UA), and fetal movement (AFM).
+
+| Scenario | Inputs available at prediction time | Target |
+| --- | --- | --- |
+| A — Before the first reading | FHR, UA, and AFM signals | Sample standard deviation of the three expert scores |
+| B — After the first reading | CTG signals and the first expert's score | Mean absolute difference between the first score and the other two scores. Each expert takes a turn as the first reader. |
+
+Dataset access, attribution, and reuse are governed by the terms in the Zenodo record.
+
+## Planned experiments
+
+1. **Measure expert agreement.** Summarize score distributions, estimate agreement with the intraclass correlation coefficient (ICC) and Krippendorff's alpha, and visualize pairwise differences with Bland–Altman plots.
+2. **Extract signal and quality features.** Compute features for each CTG channel, cross-channel events, missingness, and artifacts. Measure signal quality before interpolation and inspect detected events on 10 sample segments.
+3. **Compare models on identical folds.** Compare the full-feature XGBoost model with a constant prediction, a signal-quality model, and a rule based on the expert mean score predicted from signals. The observed three-expert mean is reserved for a retrospective reference analysis.
+4. **Simulate limited second-review capacity.** Rank held-out segments using predicted disagreement and compare it with random selection, a middle-score rule, model uncertainty, and signal loss. Evaluate review budgets of **5%, 10%, 15%, 20%, 30%, and 50%**.
+
+### Evaluation and reproducibility
+
+- Split by `source_record_group` so segments from the same recording stay together. Use five outer folds, three inner folds for model selection, and three repetitions with recorded seeds.
+- Learn preprocessing parameters and the high-disagreement cutoff within each training partition. In Scenario A, the cutoff is the training partition's 80th percentile of score standard deviation.
+- Report MAE, RMSE, Spearman correlation, and PR-AUC for high disagreement. Report recall@k and precision@k in the budget experiment, along with group-bootstrap confidence intervals.
+- Save fold assignments, experiment settings, and held-out predictions so figures and tables can be regenerated.
+
+## Planned repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `data/raw/` | Local copy of the source data |
+| `data/processed/` | Parsed signals and derived features |
+| `src/` | Data loading, feature extraction, training, and evaluation |
+| `docs/` | Research notes and manuscript materials |
+| `tests/` | Checks for data processing, grouped splits, and evaluation |
+| `config/` | Experiment settings and reproducibility parameters |
+| `notebooks/` | Exploratory analysis and visual checks |
+| `results/` | Fold assignments, predictions, and metrics |
+| `figures/` | Figures for the manuscript and presentation |
+| `data_dictionary.md` | Dataset fields and definitions |
+| `requirements.txt` | Pinned Python dependencies |
+
+## Development setup
+
+The project targets **Python 3.11**. Core dependencies include NumPy, pandas, SciPy, scikit-learn, XGBoost, Matplotlib, and openpyxl.
+
+Create a virtual environment from the repository root. Run the dependency installation command once `requirements.txt` is available.
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Download the source Excel file from the linked Zenodo record and place it at `data/raw/firat_ctg.xlsx`. Experiment commands will be documented when the scripts are available.
+
+## Five-week roadmap
+
+| Week | Milestone |
+| --- | --- |
+| 1 | Literature matrix, research-gap summary, reproducible environment, and data dictionary |
+| 2 | Exploratory analysis, expert agreement estimates, and target definitions |
+| 3 | Grouped fold assignments, signal features, and baseline prototype |
+| 4 | Feasibility comparison and supervisor review to select the primary scenario |
+| 5 | Second-review budget results, English manuscript draft, and final presentation |
+
+## Team
+
+| Member | Responsibilities |
+| --- | --- |
+| Mine | Literature review, expert agreement, statistical evaluation, and manuscript discussion |
+| Ceyda | Signal preprocessing, feature extraction, quality analysis, and figures |
+| Alperen | Grouped validation, model comparison, second-review budget evaluation, and reproducibility |
+
+All three team members contribute to the manuscript and present their work. The manuscript follows IMRaD and uses the TRIPOD+AI checklist for reporting.
