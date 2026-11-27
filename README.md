@@ -6,7 +6,7 @@ The project uses retrospective data to evaluate a review workflow. Implementatio
 
 ## Data and prediction scenarios
 
-The [Fırat CTG dataset on Zenodo](https://doi.org/10.5281/zenodo.22894097) is the data source specified in the project brief. The brief describes **3,701 segments from 1,357 source recordings**, each with three expert scores and 1,024 samples per channel at 1 Hz. The channels are fetal heart rate (FHR), uterine activity (UA), and fetal movement (AFM).
+The [CTG dataset on Zenodo](https://doi.org/10.5281/zenodo.22894097) is the data source specified in the project brief. The brief describes **3,701 segments from 1,357 source recordings**, each with three expert scores and 1,024 samples per channel at 1 Hz. The channels are fetal heart rate (FHR), uterine activity (UA), and fetal movement (AFM).
 
 | Scenario | Inputs available at prediction time | Target |
 | --- | --- | --- |
@@ -56,13 +56,13 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Place the revised Excel file at `data/raw/firat_ctg.xlsx` and run the Week 1 data check. The workbook is kept out of Git.
+Place the revised Excel file at `data/raw/ctg.xlsx` and run the Week 1 data check. The workbook is kept out of Git.
 
 ```powershell
 .\.venv\Scripts\python.exe src/check_dataset.py
 ```
 
-See the [Week 1 handoff](docs/hafta-1-alperen.md) for the team schedule and the expected output.
+See the [Week 1 handoff](docs/alperen-week-1.md) for the team schedule and the expected output.
 
 ## Five-week roadmap
 
@@ -83,3 +83,5 @@ See the [Week 1 handoff](docs/hafta-1-alperen.md) for the team schedule and the 
 | Alperen | Grouped validation, model comparison, second-review budget evaluation, and reproducibility |
 
 All three team members contribute to the manuscript and present their work. The manuscript follows IMRaD and uses the TRIPOD+AI checklist for reporting.
+
+Use English for repository documentation, filenames, code comments, and commit messages.

@@ -1,4 +1,4 @@
-"""Check the revised Fırat CTG workbook used for the Week 1 setup."""
+"""Check the revised CTG workbook used for the Week 1 setup."""
 
 import argparse
 import ast
@@ -13,7 +13,7 @@ HEADERS = (
     "fhr", "ua", "afm", "doctor1", "doctor2", "doctor3", "doctoravg",
 )
 EXPECTED_SPLITS = {"train": 2368, "validation": 592, "test": 741}
-DEFAULT_PATH = Path(__file__).resolve().parents[1] / "data" / "raw" / "firat_ctg.xlsx"
+DEFAULT_PATH = Path(__file__).resolve().parents[1] / "data" / "raw" / "ctg.xlsx"
 
 
 def check_dataset(path: Path) -> None:
