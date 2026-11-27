@@ -47,16 +47,22 @@ Dataset access, attribution, and reuse are governed by the terms in the Zenodo r
 
 ## Development setup
 
-The project targets **Python 3.11**. Core dependencies include NumPy, pandas, SciPy, scikit-learn, XGBoost, Matplotlib, and openpyxl.
+The project targets **Python 3.11**. The pinned Week 1 dependencies cover workbook reading. Modeling dependencies will be added when the analysis code uses them.
 
-Create a virtual environment from the repository root. Run the dependency installation command once `requirements.txt` is available.
+From the repository root, create a virtual environment and install the pinned dependencies.
 
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Download the source Excel file from the linked Zenodo record and place it at `data/raw/firat_ctg.xlsx`. Experiment commands will be documented when the scripts are available.
+Place the revised Excel file at `data/raw/firat_ctg.xlsx` and run the Week 1 data check. The workbook is kept out of Git.
+
+```powershell
+.\.venv\Scripts\python.exe src/check_dataset.py
+```
+
+See the [Week 1 handoff](docs/hafta-1-alperen.md) for the team schedule and the expected output.
 
 ## Five-week roadmap
 
