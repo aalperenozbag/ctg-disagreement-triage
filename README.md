@@ -6,7 +6,7 @@ The project uses retrospective data to evaluate a review workflow. Implementatio
 
 ## Data and prediction scenarios
 
-The [Fırat CTG dataset on Zenodo](https://doi.org/10.5281/zenodo.22894097) is the data source specified in the project brief. The brief describes **3,701 segments from 1,357 source recordings**, each with three expert scores and 1,024 samples per channel at 1 Hz. The channels are fetal heart rate (FHR), uterine activity (UA), and fetal movement (AFM).
+The [CTG dataset on Zenodo](https://doi.org/10.5281/zenodo.22894097) is the data source specified in the project brief. The brief describes **3,701 segments from 1,357 source recordings**, each with three expert scores and 1,024 samples per channel at 1 Hz. The channels are fetal heart rate (FHR), uterine activity (UA), and fetal movement (AFM).
 
 | Scenario | Inputs available at prediction time | Target |
 | --- | --- | --- |
@@ -47,16 +47,22 @@ Dataset access, attribution, and reuse are governed by the terms in the Zenodo r
 
 ## Development setup
 
-The project targets **Python 3.11**. Core dependencies include NumPy, pandas, SciPy, scikit-learn, XGBoost, Matplotlib, and openpyxl.
+The project targets **Python 3.11**. The pinned Week 1 dependencies cover workbook reading. Modeling dependencies will be added when the analysis code uses them.
 
-Create a virtual environment from the repository root. Run the dependency installation command once `requirements.txt` is available.
+From the repository root, create a virtual environment and install the pinned dependencies.
 
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Download the source Excel file from the linked Zenodo record and place it at `data/raw/firat_ctg.xlsx`. Experiment commands will be documented when the scripts are available.
+Place the revised Excel file at `data/raw/ctg.xlsx` and run the Week 1 data check. The workbook is kept out of Git.
+
+```powershell
+.\.venv\Scripts\python.exe src/check_dataset.py
+```
+
+See the [Week 1 handoff](docs/alperen-week-1.md) for the team schedule and the expected output.
 
 ## Five-week roadmap
 
@@ -77,3 +83,5 @@ Download the source Excel file from the linked Zenodo record and place it at `da
 | Alperen | Grouped validation, model comparison, second-review budget evaluation, and reproducibility |
 
 All three team members contribute to the manuscript and present their work. The manuscript follows IMRaD and uses the TRIPOD+AI checklist for reporting.
+
+Use English for repository documentation, filenames, code comments, and commit messages.
