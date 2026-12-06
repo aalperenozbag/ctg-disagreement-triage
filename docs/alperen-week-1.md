@@ -16,7 +16,7 @@ The schedule uses relative days. Mine compiles the shared literature matrix and 
 
 ## Reproduce the workbook check
 
-Save `CTG_dataset_Zenodo_revised.xlsx` as `data/raw/ctg.xlsx`. On Windows, run these commands from the repository root.
+Use the shared workbook at `data/raw/CTG_dataset_Zenodo_revised.xlsx`. On Windows, run these commands from the repository root.
 
 ```powershell
 py -3.11 -m venv .venv
@@ -34,3 +34,9 @@ Expect 11 columns, 3,701 segments, 1,357 source recording groups, and 1,024 samp
 - Verified that the source workbook and local copy share the SHA-256 checksum `490ae0246f40ffb023672484964f396f0377490234feda7edee77ce1e0531837`.
 - The dataset package README lists `10.5281/zenodo.22050449` as the version-specific DOI. The project README lists `10.5281/zenodo.22894097`. Ceyda will need to confirm the version to cite, since neither record could be accessed during the check.
 - At the end-of-week check, each team member will share their Python version and workbook check output. The shared deliverables are the literature matrix, research-gap note, loader, and data dictionary.
+
+## Source group audit for 6 December 2026
+
+The shared workbook contains 3,701 segments from 1,357 source recording groups. Groups contain 1 to 40 segments, with a mean of 2.727. In the supplied `benchmark_split`, 278 distinct source recording groups appear in more than one split. The pairwise overlaps are 169 for train/validation, 201 for train/test, and 122 for validation/test. A group can contribute to multiple pairwise counts.
+
+The supplied split is unsuitable for an evaluation that requires disjoint source recording groups. The planned evaluation will build new folds using `source_record_group`.
