@@ -47,7 +47,7 @@ Dataset access, attribution, and reuse are governed by the terms in the Zenodo r
 
 ## Development setup
 
-The project targets **Python 3.11**. The pinned Week 1 dependencies cover workbook reading. Modeling dependencies will be added when the analysis code uses them.
+The project targets **Python 3.11**. `requirements.txt` pins the direct dependencies for workbook reading, analysis, modeling, and plotting.
 
 From the repository root, create a virtual environment and install the pinned dependencies.
 
@@ -56,13 +56,15 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Place the revised Excel file at `data/raw/ctg.xlsx` and run the Week 1 data check. The workbook is kept out of Git.
+The shared workbook path is `data/raw/CTG_dataset_Zenodo_revised.xlsx`. Run the check below to validate the workbook, summarize source recording groups, and check for overlap in the original benchmark split.
 
 ```powershell
-.\.venv\Scripts\python.exe src/check_dataset.py
+.\.venv\Scripts\python.exe src/check_dataset.py --group-histogram figures/segments-per-source-group.png
 ```
 
 See the [Week 1 handoff](docs/alperen-week-1.md) for the team schedule and the expected output.
+
+The planned grouped split uses seed `42` and three repetitions with seeds `42`, `43`, and `44`. The same fold assignments will be used across models.
 
 ## Five-week roadmap
 
