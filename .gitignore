@@ -33,5 +33,6 @@ Thumbs.db
 !/data/processed/.gitkeep
 /results/*
 !/results/.gitkeep
+!/results/folds.csv
 /figures/*
 !/figures/.gitkeep
