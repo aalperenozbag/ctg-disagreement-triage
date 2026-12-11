@@ -1,0 +1,7 @@
+analysis_level,doctor_a,doctor_b,n,pearson_r,pearson_p,pearson_p_underflow,spearman_r,spearman_p,spearman_p_underflow
+Segment Level,doctor1,doctor2,3701,0.904630548669379,0.0,True,0.9285848491793405,0.0,True
+Segment Level,doctor1,doctor3,3701,0.8514627119450295,0.0,True,0.8695822661312298,0.0,True
+Segment Level,doctor2,doctor3,3701,0.574688687739652,0.0,True,0.6970396223004922,0.0,True
+Source Group Level,doctor1,doctor2,1357,0.9037214350428568,0.0,True,0.9007215859383245,0.0,True
+Source Group Level,doctor1,doctor3,1357,0.8130991168043633,1.0543e-320,False,0.8029855588647378,7.730204099089881e-307,False
+Source Group Level,doctor2,doctor3,1357,0.5113285234202889,2.8245044925563394e-91,False,0.5416028662277604,2.7809901244586255e-104,False
