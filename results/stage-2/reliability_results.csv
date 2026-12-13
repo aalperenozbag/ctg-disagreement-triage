@@ -1,0 +1,7 @@
+analysis_level,metric,n_units,n_source_groups,n_raters,estimate,ci95_lower,ci95_upper,bootstrap_repeats,seed,ci_method,reference_check
+Segment Level,"ICC(2,1)",3701,1357,3,0.1497117291617095,0.1410874695667993,0.1591260877717671,2000,42,source-group percentile bootstrap,passed
+Segment Level,"ICC(2,k)",3701,1357,3,0.3456418957255283,0.33011283855482293,0.36212969882711005,2000,42,source-group percentile bootstrap,passed
+Segment Level,Krippendorff alpha (interval),3701,1357,3,-0.159326907172884,-0.17622518040472493,-0.1410105670789708,2000,42,source-group percentile bootstrap,passed
+Source Group Level,"ICC(2,1)",1357,1357,3,0.1553462484241913,0.14090996894733615,0.16970406344591762,2000,42,source-group percentile bootstrap,passed
+Source Group Level,"ICC(2,k)",1357,1357,3,0.35556680639675925,0.3297888366168792,0.38010236017669863,2000,42,source-group percentile bootstrap,passed
+Source Group Level,Krippendorff alpha (interval),1357,1357,3,-0.14252556823798934,-0.16914318319216662,-0.11572326171879901,2000,42,source-group percentile bootstrap,passed
