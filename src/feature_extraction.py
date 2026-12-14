@@ -488,21 +488,63 @@ for i in range(fhr.shape[0]):
 
 features_df = pd.DataFrame(feature_rows)
 
-# Kimlik eşleşmesini kontrol et
+# --------------------------------------------------
+# DOCTOR FEATURES: AYRI DOSYAYA KAYDET
+# --------------------------------------------------
 
-if not features_df["sequence_id"].reset_index(drop=True).equals(
-    metadata["sequence_id"].reset_index(drop=True)
-):
-    raise ValueError(
-        "Öznitelik ve metadata kimlikleri eşleşmiyor!"
-    )
+doctor_columns = [
+    "doctor_score_range",
+    "doctor_score_std",
+    "doctor1_doctor2_diff",
+    "doctor1_doctor3_diff",
+    "doctor2_doctor3_diff"
+]
+
+# Doktor özelliklerini ayrı DataFrame'e al
+doctor_features_df = features_df[
+    ["sequence_id"] + doctor_columns
+].copy()
+
+# Doktor özelliklerini sinyal tablosundan çıkar
+features_df = features_df.drop(
+    columns=doctor_columns
+)
+
+# --------------------------------------------------
+# ID VALIDATION
+# --------------------------------------------------
+
+expected_ids = metadata["sequence_id"].reset_index(drop=True)
+
+if not features_df["sequence_id"].reset_index(drop=True).equals(expected_ids):
+    raise ValueError("Sinyal özellikleri ve metadata ID'leri eşleşmiyor!")
+
+if not doctor_features_df["sequence_id"].reset_index(drop=True).equals(expected_ids):
+    raise ValueError("Doktor özellikleri ve metadata ID'leri eşleşmiyor!")
 
 if features_df["sequence_id"].duplicated().any():
-    raise ValueError(
-        "CSV içerisinde yinelenen sequence_id var!"
-    )
+    raise ValueError("Sinyal CSV dosyasında yinelenen sequence_id var!")
+
+if doctor_features_df["sequence_id"].duplicated().any():
+    raise ValueError("Doktor CSV dosyasında yinelenen sequence_id var!")
+
+# --------------------------------------------------
+# SAVE CSV FILES
+# --------------------------------------------------
 
 OUTPUT_PATH.parent.mkdir(
+    parents=True,
+    exist_ok=True
+)
+
+DOCTOR_OUTPUT_PATH = (
+    BASE_DIR
+    / "data"
+    / "processed"
+    / "doctor_disagreement_features.csv"
+)
+
+DOCTOR_OUTPUT_PATH.parent.mkdir(
     parents=True,
     exist_ok=True
 )
@@ -512,6 +554,19 @@ features_df.to_csv(
     index=False
 )
 
+doctor_features_df.to_csv(
+    DOCTOR_OUTPUT_PATH,
+    index=False
+)
+
+print("\nSinyal özellikleri kaydedildi:")
+print(OUTPUT_PATH)
+
+print("\nDoktor özellikleri kaydedildi:")
+print(DOCTOR_OUTPUT_PATH)
+
+print("\nSinyal özellikleri boyutu:", features_df.shape)
+print("Doktor özellikleri boyutu:", doctor_features_df.shape)
 # --------------------------------------------------
 # DOCTOR DISAGREEMENT ANALYSIS
 # --------------------------------------------------
@@ -529,13 +584,13 @@ disagreement_columns = [
 print("\nAnlaşmazlık özelliklerinin istatistikleri:")
 
 print(
-    features_df[disagreement_columns].describe()
+    doctor_features_df[disagreement_columns].describe()
 )
 
 print("\nEn yüksek anlaşmazlığa sahip ilk 10 kayıt:")
 
 print(
-    features_df[
+    doctor_features_df[
         ["sequence_id"] + disagreement_columns
     ]
     .sort_values(
@@ -544,7 +599,6 @@ print(
     )
     .head(10)
 )
-
 # --------------------------------------------------
 # DOCTOR PAIRWISE COMPARISON
 # --------------------------------------------------
@@ -559,7 +613,7 @@ pair_columns = [
 
 print("\nDoktor çiftlerinin fark ortalamaları:")
 
-print(features_df[pair_columns].mean())
+print(doctor_features_df[pair_columns].mean())
 
 print("\nDoktorların sıralaması:")
 
@@ -1754,22 +1808,13 @@ from statsmodels.stats.multitest import multipletests
 print("\n--- SIGNAL FEATURES vs DOCTOR DISAGREEMENT ---")
 
 # Doctor disagreement target
-target = features_df["doctor_score_range"]
+target = doctor_features_df["doctor_score_range"]
 
-# Metadata and ID columns are excluded.
-# Doctor-derived features are also excluded.
-excluded_columns = [
-    "sequence_id",
-    "doctor_score_range",
-    "doctor_score_std",
-    "doctor1_doctor2_diff",
-    "doctor1_doctor3_diff",
-    "doctor2_doctor3_diff"
-]
-
+# Only signal features are used.
+# sequence_id is excluded because it is an identifier.
 signal_columns = [
     col for col in features_df.columns
-    if col not in excluded_columns
+    if col != "sequence_id"
 ]
 
 results = []
@@ -1833,8 +1878,17 @@ if not results_df.empty:
     )
 
     output_path = (
-        "reports/doctor_disagreement_signal_correlations.csv"
+            BASE_DIR
+            / "reports"
+            / "doctor_disagreement_signal_correlations.csv"
     )
+
+    output_path.parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    results_df.to_csv(output_path, index=False)
 
     results_df.to_csv(output_path, index=False)
 
