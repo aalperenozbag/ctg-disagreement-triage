@@ -2,11 +2,11 @@
 
 ## Overview
 
-This document describes the 52 extracted features and the segment identifier used in the feature dataset.
+This document describes the 52 extracted features and the segment identifier used across the feature datasets.
 
 The dataset contains 3,701 CTG segments, each containing 1,024 samples.
 
-The feature dataset contains:
+The signal feature dataset (`features.csv`) contains 47 signal-derived features:
 
 | Feature group | Number of features |
 |---|---:|
@@ -14,14 +14,13 @@ The feature dataset contains:
 | UA features | 16 |
 | AFM features | 5 |
 | FHR-UA relationship features | 2 |
-| Doctor disagreement features | 5 |
-| **Total features** | **52** |
-| Segment identifier (`sequence_id`) | 1 |
+| **Total signal features** | **47** |
 
-FHR, UA, and AFM represent fetal heart rate, uterine activity, and fetal movement signals, respectively.
+The segment identifier (`sequence_id`) is included in both feature datasets for record matching and traceability.
 
-Signal-derived features describe signal statistics, data quality, and relationships between channels. Doctor-derived features describe differences between expert ratings and must not be used as predictor inputs when predicting doctor disagreement.
+Doctor disagreement features are stored separately in `doctor_disagreement_features.csv`, which contains five doctor-derived features and the segment identifier.
 
+Doctor-derived features describe differences between expert ratings and must not be used as predictor inputs when predicting doctor disagreement.
 ## 1. Segment Identifier
 
 | Column | Description |
