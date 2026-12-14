@@ -119,3 +119,68 @@ The Kruskal–Wallis test identifies differences among groups but does not ident
 - `results/signal_strata_tests.csv`
 
 **Interpretation limitation:** Statistical significance does not necessarily indicate practical importance or a causal relationship. The results describe differences in disagreement across missingness strata and should not be interpreted as evidence that missing data causes observer disagreement.
+
+## 8. Exploratory UA Candidate Event Analysis
+An exploratory analysis was conducted to identify potential event-like patterns in the Uterine Activity (UA) signals across the CTG dataset.
+
+The analysis aimed to characterize signal patterns that may resemble uterine activity events. Candidate events were identified using signal-derived characteristics. The following features were extracted for each CTG segment:
+- UA missing ratio: Proportion of missing observations in the UA signal.
+- UA unique count: Number of distinct non-missing signal values.
+- UA saturation ratio: Proportion of observations classified as saturated.
+- UA candidate count: Number of automatically detected candidate events.
+- Mean candidate prominence: Average prominence of the detected candidate events.
+- Mean candidate width: Average width of detected candidate events, measured in samples.
+These features provide information about the availability, variability, and event-like patterns of the UA signal.
+Interpretation and Limitations
+The candidate event detection process is exploratory and does not represent clinically validated uterine contraction detection.
+
+Several limitations should be considered:
+- The dataset does not contain validated contraction annotations.
+- Automatically detected events may represent signal fluctuations rather than actual uterine contractions.
+- Missing values and low signal variability may affect event detection.
+- Candidate prominence and width describe signal characteristics but do not independently establish clinical significance.
+- Visual inspection of selected segments provides additional qualitative information but cannot replace expert validation.
+Therefore, the extracted UA candidate event features should be interpreted as exploratory signal descriptors rather than confirmed clinical contraction measurements.
+
+Conclusion: This analysis provides an initial characterization of potential UA events and establishes a basis for future work involving expert-annotated contraction data and validated event detection methods.
+
+## 9. Association Between Signal Features and Expert Disagreement
+Spearman correlation analysis was performed to investigate associations between extracted signal features and expert disagreement across 3,701 CTG segments.
+FHR Features
+Several FHR features showed strong associations with expert disagreement.
+
+The strongest positive correlations included:
+Feature	Spearman ρ
+FHR coefficient of variation	0.810
+FHR standard deviation	0.790
+Percentage of FHR below 110	0.764
+FHR standard deviation difference	0.728
+Interpolated FHR ratio	0.694
+FHR missing ratio	0.654
+FHR range	0.650
+
+Strong negative associations were also observed:
+Feature	Spearman ρ
+FHR 5th percentile	-0.665
+FHR minimum	-0.632
+Percentage of FHR between 110 and 160	-0.560
+
+These findings indicate that several characteristics related to FHR variability, distribution, and signal quality are associated with differences in expert assessments.
+Additional Channel Features
+Other observed associations included:
+- AFM valid count: ρ = 0.216
+- AFM missing ratio: ρ = -0.216
+- FHR-UA valid pair count: ρ = -0.345
+The AFM findings should be interpreted cautiously because the observed AFM values are constant at 60 and the channel has substantial missingness.
+Statistical Significance
+Most reported associations were statistically significant after Benjamini–Hochberg correction.
+
+The reported p-values displayed as 0.0 represent values below the numerical precision of the output, rather than mathematically exact zero.
+Interpretation and Limitations
+The results suggest that FHR variability and signal-quality characteristics are strongly associated with expert disagreement.
+
+However, these associations do not establish causality or demonstrate that individual signal characteristics directly determine expert decisions.
+
+Furthermore, the dataset contains multiple segments originating from the same source records. Consequently, observations may not be fully independent, and conventional correlation p-values may overestimate statistical evidence.
+
+These findings should therefore be interpreted as exploratory, sequence-level associations rather than evidence of clinical validity.
