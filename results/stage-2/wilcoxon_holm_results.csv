@@ -1,0 +1,7 @@
+analysis_level,doctor_a,doctor_b,n,mean_difference,median_difference,statistic,p_value,p_underflow,p_holm,p_holm_underflow,reject_h0
+Segment Level,doctor1,doctor2,3701,12.375520129694676,13.100000000000001,0.0,0.0,True,0.0,True,True
+Segment Level,doctor1,doctor3,3701,-12.181680626857604,-12.0,0.0,0.0,True,0.0,True,True
+Segment Level,doctor2,doctor3,3701,-24.557200756552287,-25.1,0.0,0.0,True,0.0,True,True
+Source Group Level,doctor1,doctor2,1357,11.535502021570176,12.600000000000001,0.0,2.033439753034188e-223,False,6.100319259102563e-223,False,True
+Source Group Level,doctor1,doctor3,1357,-11.405196155353824,-11.5,0.0,2.0519312426273014e-223,False,6.100319259102563e-223,False,True
+Source Group Level,doctor2,doctor3,1357,-22.940698176924,-24.0,0.0,2.0595327192579045e-223,False,6.100319259102563e-223,False,True
