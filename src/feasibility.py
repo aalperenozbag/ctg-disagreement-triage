@@ -9,19 +9,20 @@ from time import perf_counter
 
 import numpy as np
 import pandas as pd
-from scipy.stats import spearmanr
 from sklearn.linear_model import LinearRegression
-from sklearn.metrics import average_precision_score, mean_absolute_error, root_mean_squared_error
+from sklearn.metrics import mean_absolute_error
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import PolynomialFeatures
 from xgboost import XGBRegressor
 
 if __package__:
+    from .evaluation_metrics import score_predictions
     from .split_data import DEFAULT_PATH, FOLDS_PATH, KEYS, ROOT, validate_folds
-    from .train import PREDICTION_COLUMNS, align_by_sequence, select_signal_features
+    from .train import MODEL_PREDICTION_COLUMNS, align_by_sequence, select_signal_features
 else:
+    from evaluation_metrics import score_predictions
     from split_data import DEFAULT_PATH, FOLDS_PATH, KEYS, ROOT, validate_folds
-    from train import PREDICTION_COLUMNS, align_by_sequence, select_signal_features
+    from train import MODEL_PREDICTION_COLUMNS, align_by_sequence, select_signal_features
 
 
 DEFAULT_CONFIG = ROOT / "config" / "feasibility.json"
@@ -101,17 +102,6 @@ def predict_k2(train_x, test_x, train_targets, inner_folds, config, seed, thread
     return quadratic.predict(predicted_mean[:, None]), predicted_mean
 
 
-def score_predictions(y, high, prediction):
-    """Compute fold regression scores and average precision for high disagreement."""
-    varying = len(np.unique(prediction)) > 1 and len(np.unique(y)) > 1
-    return {
-        "mae": mean_absolute_error(y, prediction),
-        "rmse": root_mean_squared_error(y, prediction),
-        "spearman": spearmanr(y, prediction).statistic if varying else np.nan,
-        "pr_auc_ap": average_precision_score(high, prediction) if len(np.unique(high)) == 2 else np.nan,
-    }
-
-
 def run_feasibility(folds, targets, features, config, threads, tune):
     """Return matched outer predictions and per-model outer-fold metrics and settings."""
     grid = [config["pilot"]]
@@ -168,7 +158,7 @@ def run_feasibility(folds, targets, features, config, threads, tune):
             ))
         print(f"Completed repeat {repeat}, outer fold {outer_fold}", flush=True)
 
-    columns = [*PREDICTION_COLUMNS, "y_score", "target", "seed", "predicted_doctoravg"]
+    columns = [*MODEL_PREDICTION_COLUMNS, "predicted_doctoravg"]
     return pd.concat(predictions, ignore_index=True)[columns], pd.DataFrame(records)
 
 
