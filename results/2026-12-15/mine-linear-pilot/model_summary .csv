@@ -1,0 +1,4 @@
+model,mae_mean,mae_std,mae_count,rmse_mean,rmse_std,rmse_count,spearman_mean,spearman_std,spearman_count,pr_auc_ap_mean,pr_auc_ap_std,pr_auc_ap_count,brier_mean,brier_std,brier_count
+Logistic,,,0,,,0,,,0,0.8505498309989693,,1,0.0679005844994522,,1
+Ridge,1.0306879089814613,,1,1.319665775796372,,1,0.8789684050499311,,1,0.8400089898814656,,1,,,0
+Ridge_Raters,1.031154366270195,,1,1.318669087658213,,1,0.879108887810157,,1,0.8419368567754794,,1,,,0
