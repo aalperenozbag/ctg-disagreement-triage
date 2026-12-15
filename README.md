@@ -47,7 +47,7 @@ Dataset access, attribution, and reuse are governed by the terms in the Zenodo r
 
 ## Development setup
 
-The project targets **Python 3.11**. The pinned Week 1 dependencies cover workbook reading. Modeling dependencies will be added when the analysis code uses them.
+The project targets **Python 3.11**. `requirements.txt` pins the direct dependencies for workbook reading, analysis, modeling, and plotting.
 
 From the repository root, create a virtual environment and install the pinned dependencies.
 
@@ -56,13 +56,30 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Place the revised Excel file at `data/raw/ctg.xlsx` and run the Week 1 data check. The workbook is kept out of Git.
+The shared workbook path is `data/raw/CTG_dataset_Zenodo_revised.xlsx`. Run the check below to validate the workbook, summarize source recording groups, and check for overlap in the original benchmark split.
 
 ```powershell
-.\.venv\Scripts\python.exe src/check_dataset.py
+.\.venv\Scripts\python.exe src/check_dataset.py --group-histogram figures/segments-per-source-group.png
 ```
 
 See the [Week 1 handoff](docs/alperen-week-1.md) for the team schedule and the expected output.
+
+## Grouped folds and the K0 baseline
+
+The shared `results/folds.csv` assigns each segment to train or test in each outer fold. On outer training rows, `inner_fold` identifies the inner validation fold. Outer test rows have an empty `inner_fold`. The three repetitions use seeds `42`, `43`, and `44`, and each repetition has five outer folds and three inner folds per outer training partition. Every model uses these shared assignments.
+
+Run the commands below to regenerate the folds and run the Scenario A K0 smoke test.
+
+```powershell
+.\.venv\Scripts\python.exe src/split_data.py
+.\.venv\Scripts\python.exe src/train.py
+```
+
+K0 predicts the mean training-set `D_SD` for every segment in the corresponding outer test fold. The smoke test derives `D_SD` as the sample standard deviation of the three workbook scores. Each outer training partition sets its own 80th-percentile cutoff for `D_high`. Predictions are saved locally to `results/preds_k0.csv`.
+
+When shared team outputs are available, pass their paths with `--targets` and `--features` to use the shared `D_SD` values and check that the feature table covers the same segment IDs. The feature check validates alignment. K0 uses its training target mean as the prediction.
+
+The [Scenario A feasibility notes](docs/stage-6-feasibility.md) contain the K0–K3 and M1 commands, the signal feature contract, and the preliminary outer-fold comparison.
 
 ## Five-week roadmap
 

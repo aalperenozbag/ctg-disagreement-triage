@@ -33,5 +33,12 @@ Thumbs.db
 !/data/processed/.gitkeep
 /results/*
 !/results/.gitkeep
+!/results/folds.csv
+!/results/stage-6/
+/results/stage-6/*
+!/results/stage-6/predictions.csv.gz
+!/results/stage-6/fold_metrics.csv
+!/results/stage-6/model_summary.csv
+!/results/stage-6/run.json
 /figures/*
 !/figures/.gitkeep
