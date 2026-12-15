@@ -1,0 +1,32 @@
+{
+  "status": "turn2_single_fold_pilot",
+  "n_outer_folds": 1,
+  "n_predictions": 2865,
+  "alpha_grid": [
+    0.01,
+    0.1,
+    1.0,
+    10.0
+  ],
+  "logistic_penalty": "summed log loss + alpha/2 * squared L2 norm, C=1/alpha",
+  "selection": "inner MAE for ridge heads; inner AP for logistic; smallest alpha on ties",
+  "thresholds": "80th percentile of D_SD from respective inner or outer training data; ties positive",
+  "input_hashes": {
+    "workbook": "490ae0246f40ffb023672484964f396f0377490234feda7edee77ce1e0531837",
+    "folds": "555edcfd846c0c14012491ecd83c97154dc214fa2eaac9f7424fb7adf1fef433",
+    "targets": "af620724979f86d0ce20e7ec19b942a00216bc17762324631f3f2e4201f92d5a",
+    "features": "e6d12a64a08251bdfb5ff8666e331668c68ceda2610f996ad57870aee9f41e88",
+    "config": "92bff929406132714ab89b3483a4f86acd7e047955f88a8edb0f15573b1ed7a7"
+  },
+  "implementation_sha256": {
+    "mine_linear_models.py": "017edeffec5aa33e39a915cf08e863bfec1c9474d325e9e6940dc511df1c4680",
+    "mine_feasibility.py": "ec2bf2a6e8d565c81c23d5e6ce226034bffcafa7c4d0eb89f65e573dda84775a",
+    "evaluation_metrics.py": "aa19830662afec2d9bbae97db5ab14b2c0dd1610d0908f85fc0fa5bd8f4da1c3",
+    "train.py": "d465cd0cf008dd3b9bce0629105799c0a381e33164c4cfec8ea1a51f806e9dcf"
+  },
+  "python": "3.13.5",
+  "numpy": "2.3.5",
+  "pandas": "2.2.3",
+  "scipy": "1.17.0",
+  "sklearn": "1.8.0"
+}
