@@ -40,3 +40,11 @@ Expect 11 columns, 3,701 segments, 1,357 source recording groups, and 1,024 samp
 The shared workbook contains 3,701 segments from 1,357 source recording groups. Groups contain 1 to 40 segments, with a mean of 2.727. In the supplied `benchmark_split`, 278 distinct source recording groups appear in more than one split. The pairwise overlaps are 169 for train/validation, 201 for train/test, and 122 for validation/test. A group can contribute to multiple pairwise counts.
 
 The supplied split is unsuitable for an evaluation that requires disjoint source recording groups. The planned evaluation will build new folds using `source_record_group`.
+
+## Progress and grouped validation for 11 December 2026
+
+- The shared workbook path and pinned Python 3.11 dependencies are in `main`. The source group audit found 201 groups shared by the supplied train and test splits.
+- `src/split_data.py` sorts inputs by `sequence_id` and assigns folds with shuffled `GroupKFold` and seeds 42, 43, and 44. It assigns five outer folds and three inner folds within each outer training partition. Segments from one source recording stay together at both levels. The three outer partitions have different group memberships.
+- The shared `results/folds.csv` contains 55,515 assignments covering 3,701 segments across 15 outer folds. Each segment appears in the outer test set once per repetition. The checks found zero overlapping source groups across training and evaluation partitions.
+- `src/train.py` provides fold-local preprocessing and produces predictions with the shared identifiers and model fields. The K0 smoke test produced 11,103 held-out predictions. Each prediction equals the mean `D_SD` of the corresponding outer training partition, with `D_high` computed using that partition's 80th percentile.
+- Team checks remain open. Run the shared loader on all three computers, align Mine's targets and Ceyda's features by `sequence_id`, and confirm the supervisor has received the benchmark overlap finding.
