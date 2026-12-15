@@ -1,0 +1,22 @@
+{
+  "repeat": 1,
+  "outer_fold": 1,
+  "inner_fold": 1,
+  "seed": 42,
+  "threads": 4,
+  "train_size": 1894,
+  "validation_size": 852,
+  "combinations": 12,
+  "inner_model_fits": 540,
+  "outer_model_fits": 15,
+  "total_model_fits": 555,
+  "mean_fit_seconds": 5.105889777667471,
+  "median_fit_seconds": 4.83701118749741,
+  "max_fit_seconds": 8.461364707996836,
+  "estimated_inner_minutes": 45.95300799900724,
+  "estimated_outer_minutes": 1.2764724444168678,
+  "estimated_total_minutes": 47.22948044342411,
+  "estimated_total_hours": 0.7871580073904018,
+  "outer_test_used": false,
+  "official_training": false
+}
