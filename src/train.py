@@ -32,6 +32,23 @@ def align_by_sequence(segments: pd.DataFrame, table: pd.DataFrame) -> pd.DataFra
     return aligned
 
 
+def select_signal_features(table: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
+    """Select the exact reviewed Scenario A inputs, with sequence IDs as the row index."""
+    if not columns or len(set(columns)) != len(columns):
+        raise ValueError("Signal features must be a nonempty list of distinct columns")
+    if any(not name.startswith(("fhr_", "ua_", "afm_")) for name in columns):
+        raise ValueError("Only named FHR, UA or AFM signal features can enter Scenario A")
+    features = table.set_index(KEYS[0])
+    unexpected = set(features) - set(columns) - {KEYS[1]}
+    missing = set(columns) - set(features)
+    if unexpected or missing:
+        raise ValueError(f"Feature schema mismatch. Unexpected: {sorted(unexpected)}. Missing: {sorted(missing)}")
+    matrix = features[columns].astype(float)
+    if np.isinf(matrix.to_numpy()).any():
+        raise ValueError("Signal features must contain finite values or missing values")
+    return matrix
+
+
 def fit_predict(estimator, train_features, train_target, test_features):
     """Fit preprocessing and a regressor on one training partition only."""
     pipeline = make_pipeline(SimpleImputer(strategy="median", keep_empty_features=True), StandardScaler(), estimator)
