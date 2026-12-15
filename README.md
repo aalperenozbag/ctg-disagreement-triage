@@ -81,6 +81,8 @@ When shared team outputs are available, pass their paths with `--targets` and `-
 
 The [Scenario A feasibility notes](docs/stage-6-feasibility.md) contain the K0–K3 and M1 commands, the signal feature contract, and the preliminary outer-fold comparison.
 
+The [shared training API](docs/shared-training-api.md) defines the fold adapter and prediction schema for Random Forest, CNN, and other disagreement regressors.
+
 ## Five-week roadmap
 
 | Week | Milestone |
