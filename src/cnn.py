@@ -25,7 +25,7 @@ from prepare_modeling_dataset import (
     get_inner_fold,
 )
 
-from feasibility import score_predictions
+from evaluation_metrics import score_predictions
 
 
 # --------------------------------------------------

@@ -23,7 +23,7 @@ if __package__:
         get_outer_fold,
         get_inner_fold,
     )
-    from .feasibility import score_predictions
+    from .evaluation_metrics import score_predictions
     from .train import PREDICTION_COLUMNS
 else:
     from prepare_modeling_dataset import (
@@ -34,7 +34,7 @@ else:
         get_outer_fold,
         get_inner_fold,
     )
-    from feasibility import score_predictions
+    from evaluation_metrics import score_predictions
     from train import PREDICTION_COLUMNS
 
 

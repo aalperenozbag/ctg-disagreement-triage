@@ -1,0 +1,27 @@
+
+--- INPUT CHECKSUM VALIDATION ---
+workbook: PASS
+folds: PASS (line-ending equivalent)
+targets: PASS (line-ending equivalent)
+features: PASS
+config: PASS
+
+--- RANDOM FOREST CPU PILOT ---
+Training samples: 1894
+Validation samples: 852
+Input features: 90
+Threads: 4
+Parameters: {'n_estimators': 300, 'max_depth': 8, 'min_samples_leaf': 5}
+
+--- PILOT RESULTS ---
+Selected features: 86
+Removed features: 4
+Removed columns: ['fhr_processed_outlier_ratio', 'fhr_brady_runs_ge600s', 'afm_std', 'afm_is_constant']
+Fit seconds: 3.8499
+Predict seconds: 0.0446
+mae: 0.695238
+rmse: 0.957283
+spearman: 0.947988
+pr_auc_ap: 0.913346
+Outer test used: NO
+RANDOM FOREST PILOT: COMPLETE
