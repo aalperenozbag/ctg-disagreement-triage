@@ -38,25 +38,23 @@ def verify_input_hashes():
 
     for name, path in paths.items():
 
-        actual = hashlib.sha256(
-            path.read_bytes()
-        ).hexdigest()
+        raw = path.read_bytes()
+        actual = hashlib.sha256(raw).hexdigest()
 
         expected = manifest["hashes"][name]
 
-        if actual != expected:
-            raw = path.read_bytes()
-
+        if actual != expected and path.suffix.lower() in {".csv", ".json"}:
             lf = raw.replace(b"\r\n", b"\n")
             crlf = lf.replace(b"\n", b"\r\n")
 
-            if path.suffix.lower() == ".csv" and any(
+            if any(
                 hashlib.sha256(content).hexdigest() == expected
                 for content in (lf, crlf)
             ):
                 print(f"{name}: PASS (line-ending equivalent)")
                 continue
 
+        if actual != expected:
             raise ValueError(
                 f"{name}: checksum mismatch"
             )

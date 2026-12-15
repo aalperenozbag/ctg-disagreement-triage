@@ -4,6 +4,7 @@ import argparse
 import copy
 import json
 import random
+from pathlib import Path
 from time import perf_counter
 
 import numpy as np
@@ -12,23 +13,20 @@ import torch
 from torch import nn
 from torch.utils.data import Dataset, DataLoader
 
-from cnn_data import (
-    load_raw_signals,
-    get_signal_rows,
-    CTGNormalizer,
-)
-
-from prepare_modeling_dataset import (
-    CONFIG_PATH,
-    verify_input_hashes,
-    load_modeling_inputs,
-    get_outer_fold,
-    get_inner_fold,
-)
-
-from evaluation_metrics import score_predictions
-from train import MODEL_PREDICTION_COLUMNS, run_grouped_model
-from pathlib import Path
+if __package__:
+    from .cnn_data import CTGNormalizer, get_signal_rows, load_raw_signals
+    from .evaluation_metrics import score_predictions
+    from .prepare_modeling_dataset import (
+        CONFIG_PATH, get_inner_fold, get_outer_fold, load_modeling_inputs, verify_input_hashes,
+    )
+    from .train import MODEL_PREDICTION_COLUMNS, run_grouped_model
+else:
+    from cnn_data import CTGNormalizer, get_signal_rows, load_raw_signals
+    from evaluation_metrics import score_predictions
+    from prepare_modeling_dataset import (
+        CONFIG_PATH, get_inner_fold, get_outer_fold, load_modeling_inputs, verify_input_hashes,
+    )
+    from train import MODEL_PREDICTION_COLUMNS, run_grouped_model
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_PATH = ROOT / "results/stage-7/cnn"
