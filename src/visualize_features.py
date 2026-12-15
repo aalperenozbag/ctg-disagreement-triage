@@ -209,7 +209,7 @@ for _, segment in fully_missing_segments.iterrows():
     axes[1].text(
         0,
         1.02,
-        f"Segment index: {int(segment['segment_index'])}\n100% missing",
+        f"Sequence ID: {int(segment['sequence_id'])}\n100% missing",
         ha="center",
         transform=axes[1].get_xaxis_transform()
     )
@@ -242,19 +242,6 @@ save_figure("09_ua_constant_run_distribution.png")
 # --------------------------------------------------
 
 
-plt.figtext(
-    0.5,
-    -0.02,
-    "Note: Missing and interpolated ratios are mathematically related, "
-    "because interpolation fills a subset of originally missing samples. "
-    "Their correlation should not be interpreted as an independent "
-    "biological relationship.",
-    ha="center",
-    fontsize=9,
-    wrap=True
-)
-
-
 correlation_columns = [
     "fhr_mean",
     "fhr_std",
@@ -282,6 +269,19 @@ sns.heatmap(
 )
 
 plt.title("Spearman Correlation Between FHR and UA Features")
+
+
+plt.figtext(
+    0.5,
+    -0.02,
+    "Note: Missing and interpolated ratios are mathematically related, "
+    "because interpolation fills a subset of originally missing samples. "
+    "Their correlation should not be interpreted as an independent "
+    "biological relationship.",
+    ha="center",
+    fontsize=9,
+    wrap=True
+)
 
 save_figure("10_fhr_ua_correlation.png")
 

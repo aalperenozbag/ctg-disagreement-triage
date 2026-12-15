@@ -85,7 +85,28 @@ for channel in CHANNELS:
 
         missing_mask = np.isnan(signal)
         zero_mask = signal == 0
-        invalid_mask = signal == 255
+        if channel == "fhr":
+            invalid_mask = (
+                np.isfinite(signal)
+                & ((signal < 50) | (signal > 210))
+            )
+        else:
+            invalid_mask = (
+                np.isfinite(signal)
+                & ((signal == 255) | (signal < 0))
+            )
+
+        jump_mask = np.zeros(len(signal), dtype=bool)
+
+        if channel == "fhr":
+            valid_pairs = (
+                np.isfinite(signal[:-1])
+                & np.isfinite(signal[1:])
+            )
+            jump_mask[1:] = (
+                valid_pairs
+                & (np.abs(np.diff(signal)) > 25)
+            )
 
 
         unavailable_mask = (
@@ -104,7 +125,13 @@ for channel in CHANNELS:
             "missing_ratio": missing_ratio,
             "zero_ratio": zero_ratio,
             "invalid_ratio": invalid_ratio,
-            "longest_missing_seconds": longest_missing
+            "longest_missing_seconds": longest_missing,
+            "longest_raw_nan_seconds": longest_run(missing_mask),
+            "raw_invalid_count": int(invalid_mask.sum()),
+            "raw_jump_count": int(jump_mask.sum()),
+            "raw_artifact_candidate_count": int(
+                (invalid_mask | jump_mask).sum()
+            )
         })
 
 

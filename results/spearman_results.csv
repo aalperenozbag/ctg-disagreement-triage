@@ -13,13 +13,13 @@ zero_ratio_ua,D_SD,3701,,
 zero_ratio_ua,D_B,3701,,
 invalid_ratio_afm,D_SD,3701,,
 invalid_ratio_afm,D_B,3701,,
-invalid_ratio_fhr,D_SD,3701,,
-invalid_ratio_fhr,D_B,3701,,
+invalid_ratio_fhr,D_SD,3701,0.2577402619030474,3.102301510100763e-57
+invalid_ratio_fhr,D_B,3701,0.25868851139980803,1.1712750656934427e-57
 invalid_ratio_ua,D_SD,3701,,
 invalid_ratio_ua,D_B,3701,,
 longest_missing_seconds_afm,D_SD,3701,-0.0001325607558319618,0.9935677466125448
 longest_missing_seconds_afm,D_B,3701,-4.0160133821719116e-05,0.998051288290841
-longest_missing_seconds_fhr,D_SD,3701,0.4411320688533331,4.403597539648253e-176
-longest_missing_seconds_fhr,D_B,3701,0.4415541936273131,1.8694326141343653e-176
+longest_missing_seconds_fhr,D_SD,3701,0.44291571570068355,1.169357981157969e-177
+longest_missing_seconds_fhr,D_B,3701,0.4433814335762058,4.5178212700698836e-178
 longest_missing_seconds_ua,D_SD,3701,0.099071775946274,1.5416863423877643e-09
 longest_missing_seconds_ua,D_B,3701,0.09918565472584766,1.4764091310277917e-09

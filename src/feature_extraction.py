@@ -1,9 +1,22 @@
+from additional_features import calculate_additional_features
+from event_detection import (
+    calculate_fhr_event_features,
+    calculate_fhr_rate_features,
+    get_valid_runs,
+    detect_ua_candidates,
+    calculate_ua_candidate_features,
+)
 
 from pathlib import Path
 import pickle
-
 import numpy as np
 import pandas as pd
+from scipy.stats import spearmanr
+import os
+import matplotlib.pyplot as plt
+from scipy.stats import spearmanr
+from statsmodels.stats.multitest import multipletests
+from scipy.signal import find_peaks, savgol_filter
 
 
 # --------------------------------------------------
@@ -307,6 +320,122 @@ def calculate_fhr_ua_relationship(fhr_signal, ua_signal):
         "fhr_ua_valid_pair_count": valid_pair_count,
         "fhr_ua_correlation": correlation,
     }
+# --------------------------------------------------
+# 8.1 FHR BASELINE AND VARIABILITY FEATURES
+# --------------------------------------------------
+
+def calculate_fhr_variability_features(signal, outlier_mask):
+
+    clean_signal = signal.astype(float).copy()
+
+    # Şüpheli ölçümleri yeni hesaplamaların dışında bırak
+    clean_signal[outlier_mask] = np.nan
+
+    valid_values = clean_signal[
+        np.isfinite(clean_signal)
+    ]
+
+    result = {
+        "fhr_baseline_estimate": np.nan,
+        "fhr_stv_proxy": np.nan,
+        "fhr_ltv_proxy": np.nan,
+        "fhr_low_variability_ratio": np.nan,
+        "fhr_variability_valid_window_count": 0
+    }
+
+    if len(valid_values) < 120:
+        return result
+
+    # Segment düzeyinde yaklaşık baseline
+    result["fhr_baseline_estimate"] = float(
+        np.median(valid_values)
+    )
+
+    # STV proxy: ardışık geçerli örnek farkları
+    valid_pairs = (
+        np.isfinite(clean_signal[:-1])
+        & np.isfinite(clean_signal[1:])
+    )
+
+    differences = np.abs(
+        np.diff(clean_signal)[valid_pairs]
+    )
+
+    if len(differences) > 0:
+
+        result["fhr_stv_proxy"] = float(
+            np.mean(differences)
+        )
+
+    # 60 saniyelik değişkenlik pencereleri
+    window_size = 60
+
+    window_ranges = []
+
+    for start in range(
+        0,
+        len(clean_signal) - window_size + 1,
+        window_size
+    ):
+
+        window = clean_signal[
+            start:start + window_size
+        ]
+
+        valid_window = window[
+            np.isfinite(window)
+        ]
+
+        # Pencerenin en az %80'i geçerli olmalı
+        if len(valid_window) < 48:
+            continue
+
+        q05, q95 = np.percentile(
+            valid_window,
+            [5, 95]
+        )
+
+        window_ranges.append(q95 - q05)
+
+    result["fhr_variability_valid_window_count"] = len(
+        window_ranges
+    )
+
+    if len(window_ranges) > 0:
+
+        window_ranges = np.asarray(window_ranges)
+
+        # LTV proxy
+        result["fhr_ltv_proxy"] = float(
+            np.mean(window_ranges)
+        )
+
+        # Düşük değişkenlik adayı pencere oranı
+        result["fhr_low_variability_ratio"] = float(
+            np.mean(window_ranges < 5)
+        )
+
+    return result
+
+# --------------------------------------------------
+# 8.2 FHR EVENT CANDIDATE FEATURES
+# --------------------------------------------------
+
+
+# --------------------------------------------------
+# 8.3 FHR TACHYCARDIA AND BRADYCARDIA PROXIES
+# --------------------------------------------------
+
+
+
+
+
+
+
+
+# --------------------------------------------------
+# 8.4 UA CONTRACTION CANDIDATE FEATURES
+# --------------------------------------------------
 
 
 # --------------------------------------------------
@@ -394,6 +523,44 @@ for i in range(fhr.shape[0]):
 
     })
 
+    # FHR baseline ve değişkenlik: 5 yeni özellik
+
+    row.update(
+        calculate_fhr_variability_features(
+            fhr[i],
+            masks["fhr_processed_outliers"][i]
+        )
+    )
+
+    # FHR event candidates: 12 özellik
+    # Scenario A: original event detection
+
+
+    row.update(
+        calculate_fhr_event_features(
+            fhr[i],
+            masks["fhr_processed_outliers"][i]
+        )
+    )
+
+    # FHR rate proxies: 8 yeni özellik
+
+    row.update(
+        calculate_fhr_rate_features(
+            fhr[i],
+            masks["fhr_processed_outliers"][i]
+        )
+    )
+
+    # UA contraction candidates: 9 yeni özellik
+
+    row.update(
+        calculate_ua_candidate_features(
+            raw_ua[i]
+        )
+    )
+
+
     # UA istatistikleri: 8 özellik
 
     ua_statistics = calculate_statistics(ua[i], "ua")
@@ -476,6 +643,16 @@ for i in range(fhr.shape[0]):
 
     row.update(
         calculate_fhr_ua_relationship(fhr[i], ua[i])
+    )
+
+    row.update(
+        calculate_additional_features(
+            raw_fhr[i],
+            raw_ua[i],
+            raw_afm[i],
+            fhr[i],
+            masks["fhr_processed_outliers"][i]
+        )
     )
 
     feature_rows.append(row)
@@ -910,7 +1087,7 @@ print("\nUA signal inspection tamamlandı.")
 # 18. UA SIGNAL VISUAL INSPECTION
 # --------------------------------------------------
 
-import matplotlib.pyplot as plt
+
 
 # Grafiklerin kaydedileceği klasör
 UA_PLOT_DIR = BASE_DIR / "reports" / "ua_inspection"
@@ -1018,149 +1195,11 @@ else:
 # 19. UA CONTRACTION CANDIDATE DETECTION
 # --------------------------------------------------
 
-from scipy.signal import find_peaks, savgol_filter
+
 
 CANDIDATE_DIR = BASE_DIR / "reports" / "ua_contraction_candidates"
 CANDIDATE_DIR.mkdir(parents=True, exist_ok=True)
 
-
-def get_valid_runs(signal):
-    """
-    Eksik değerlerin arasından geçmeden,
-    kesintisiz geçerli sinyal parçalarını bulur.
-    """
-
-    valid = np.isfinite(signal)
-
-    changes = np.diff(
-        np.r_[False, valid, False].astype(int)
-    )
-
-    starts = np.where(changes == 1)[0]
-    ends = np.where(changes == -1)[0]
-
-    return list(zip(starts, ends))
-
-
-
-def detect_ua_candidates(signal):
-
-    smoothed = np.full(len(signal), np.nan)
-    baseline = np.full(len(signal), np.nan)
-
-    candidate_indices = []
-    candidate_prominences = []
-    candidate_widths = []
-
-    runs = get_valid_runs(signal)
-
-    for start, end in runs:
-
-        segment = signal[start:end]
-        length = len(segment)
-
-        if length < 15:
-            continue
-
-        # Sinyali yumuşat
-        window = min(
-            11,
-            length if length % 2 == 1 else length - 1
-        )
-
-        if window < 5:
-            continue
-
-        smooth_segment = savgol_filter(
-            segment,
-            window_length=window,
-            polyorder=2
-        )
-
-        smoothed[start:end] = smooth_segment
-
-        # Yerel başlangıç seviyesini tahmin et
-        baseline_segment = (
-            pd.Series(smooth_segment)
-            .rolling(
-                window=181,
-                center=True,
-                min_periods=1
-            )
-            .quantile(0.20)
-            .to_numpy()
-        )
-
-        baseline[start:end] = baseline_segment
-
-        residual = smooth_segment - baseline_segment
-
-        # Daha belirgin ve geniş tepeleri seç
-        peaks, properties = find_peaks(
-            residual,
-            prominence=8,
-            distance=30,
-            width=10
-        )
-
-        # Uzun süre 100 seviyesinde sabit kalan
-        # bölgeleri doygunluk/ölçüm sınırı adayı say
-        saturation_mask = segment >= 99.5
-
-        saturation_runs = get_valid_runs(
-            np.where(
-                saturation_mask,
-                segment,
-                np.nan
-            )
-        )
-
-        saturated_intervals = []
-
-        for sat_start, sat_end in saturation_runs:
-
-            if sat_end - sat_start >= 5:
-                saturated_intervals.append(
-                    (sat_start, sat_end)
-                )
-
-        for j, peak in enumerate(peaks):
-
-            # Tepe çevresinde doygun bölge var mı?
-            near_saturation = any(
-                sat_start - 20 <= peak < sat_end + 20
-                for sat_start, sat_end in saturated_intervals
-            )
-
-            if near_saturation:
-                continue
-
-            candidate_indices.append(start + peak)
-
-            candidate_prominences.append(
-                float(properties["prominences"][j])
-            )
-
-            candidate_widths.append(
-                float(properties["widths"][j])
-            )
-
-    return {
-        "smoothed": smoothed,
-        "baseline": baseline,
-        "candidate_indices": np.asarray(
-            candidate_indices,
-            dtype=int
-        ),
-        "candidate_prominences": np.asarray(
-            candidate_prominences,
-            dtype=float
-        ),
-        "candidate_widths": np.asarray(
-            candidate_widths,
-            dtype=float
-        )
-    }
 
 # --------------------------------------------------
 # 20. SELECTED SEGMENTS
@@ -1376,7 +1415,14 @@ for index in range(len(raw_ua)):
         "ua_missing_ratio": missing_ratio,
         "ua_unique_count": unique_count,
         "ua_saturation_ratio": saturation_ratio,
-        "ua_candidate_count": len(peaks),
+        "ua_candidate_count": (
+            len(peaks)
+            if any(
+                end - start >= 15
+                for start, end in get_valid_runs(signal)
+            )
+            else np.nan
+        ),
         "ua_mean_candidate_prominence": (
             float(np.mean(prominences))
             if len(prominences) > 0
@@ -1428,6 +1474,11 @@ print(
 )
 
 print(
+    "Degerlendirilemeyen segment:",
+    full_candidate_df["ua_candidate_count"].isna().sum()
+)
+
+print(
     "\nAday sayısı istatistikleri:"
 )
 
@@ -1471,8 +1522,6 @@ print(
 # --------------------------------------------------
 # 23. UA CANDIDATE COUNT vs SIGNAL QUALITY
 # --------------------------------------------------
-
-from scipy.stats import spearmanr
 
 quality_rows = []
 
@@ -1570,8 +1619,6 @@ print(
 # UA CANDIDATE DETECTION - VARIABILITY GROUP VISUALIZATION
 # ============================================================
 
-import os
-import matplotlib.pyplot as plt
 
 # Her segmentin UA standart sapmasını hesapla
 ua_std_values = np.array([
@@ -1802,8 +1849,6 @@ for column in doctor_columns:
 # SIGNAL FEATURES vs DOCTOR DISAGREEMENT
 # --------------------------------------------------
 
-from scipy.stats import spearmanr
-from statsmodels.stats.multitest import multipletests
 
 print("\n--- SIGNAL FEATURES vs DOCTOR DISAGREEMENT ---")
 

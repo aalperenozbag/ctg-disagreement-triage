@@ -25,6 +25,129 @@ for channel in ["fhr", "ua", "afm"]:
     print(f"{channel.upper()} eksik değer:", np.isnan(signals[channel]).sum())
 
 
+
+# --------------------------------------------------
+# 1.1 HAM SİNYAL KALİTE MASKELERİ
+# --------------------------------------------------
+
+raw_fhr = signals["fhr"]
+raw_ua = signals["ua"]
+raw_afm = signals["afm"]
+
+# Orijinal eksik değerler
+fhr_missing_mask = np.isnan(raw_fhr)
+ua_missing_mask = np.isnan(raw_ua)
+afm_missing_mask = np.isnan(raw_afm)
+
+# FHR sıfır ve fizyolojik aralık dışı adayları
+fhr_zero_mask = raw_fhr == 0
+fhr_below50_mask = raw_fhr < 50
+fhr_above210_mask = raw_fhr > 210
+
+# Ardışık geçerli FHR örnekleri
+valid_fhr_pairs = (
+    np.isfinite(raw_fhr[:, :-1]) &
+    np.isfinite(raw_fhr[:, 1:])
+)
+
+# 25 bpm üzerindeki ani değişimler
+fhr_jump_mask = np.zeros(
+    raw_fhr.shape,
+    dtype=bool
+)
+
+fhr_jump_mask[:, 1:] = (
+    valid_fhr_pairs &
+    (np.abs(np.diff(raw_fhr, axis=1)) > 25)
+)
+
+# UA ve AFM negatif değerleri
+ua_negative_mask = raw_ua < 0
+afm_negative_mask = raw_afm < 0
+
+# UA ve AFM sabit bölgelerinin belirlenmesi
+
+def calculate_constant_region_mask(signals, min_length=10):
+
+    mask = np.zeros(signals.shape, dtype=bool)
+
+    for i, signal in enumerate(signals):
+
+        start = 0
+
+        while start < len(signal):
+
+            if not np.isfinite(signal[start]):
+                start += 1
+                continue
+
+            end = start + 1
+
+            while (
+                end < len(signal)
+                and np.isfinite(signal[end])
+                and signal[end] == signal[start]
+            ):
+                end += 1
+
+            if end - start >= min_length:
+                mask[i, start:end] = True
+
+            start = end
+
+    return mask
+
+
+ua_constant_mask = calculate_constant_region_mask(
+    raw_ua,
+    min_length=10
+)
+
+afm_constant_mask = calculate_constant_region_mask(
+    raw_afm,
+    min_length=10
+)
+
+print("\n--- RAW CONSTANT REGIONS ---")
+
+print(
+    "UA constant samples:",
+    np.sum(ua_constant_mask)
+)
+
+print(
+    "UA segments with constant regions:",
+    np.any(ua_constant_mask, axis=1).sum()
+)
+
+print(
+    "AFM constant samples:",
+    np.sum(afm_constant_mask)
+)
+
+print(
+    "AFM segments with constant regions:",
+    np.any(afm_constant_mask, axis=1).sum()
+)
+
+
+print("\n--- RAW SIGNAL QUALITY ---")
+
+print("FHR missing:", np.sum(fhr_missing_mask))
+print("FHR zero:", np.sum(fhr_zero_mask))
+print("FHR below 50:", np.sum(fhr_below50_mask))
+print("FHR above 210:", np.sum(fhr_above210_mask))
+print("FHR jumps > 25 bpm:", np.sum(fhr_jump_mask))
+
+print("UA missing:", np.sum(ua_missing_mask))
+print("UA negative:", np.sum(ua_negative_mask))
+
+print("AFM missing:", np.sum(afm_missing_mask))
+print("AFM negative:", np.sum(afm_negative_mask))
+
+
+
+
 # --------------------------------------------------
 # 2. KISA EKSİK ARALIKLARI INTERPOLASYONLA DOLDURMA
 # --------------------------------------------------
@@ -216,10 +339,27 @@ print(
 # --------------------------------------------------
 
 masks = {
+    # Mevcut maskeler
     "fhr_raw_outliers": raw_fhr_outlier_mask,
     "fhr_interpolated": interpolated_mask,
     "fhr_interpolated_outliers": interpolated_outlier_mask,
-    "fhr_processed_outliers": processed_fhr_outlier_mask
+    "fhr_processed_outliers": processed_fhr_outlier_mask,
+
+    # Yeni ham sinyal kalite maskeleri
+    "fhr_missing": fhr_missing_mask,
+    "ua_missing": ua_missing_mask,
+    "afm_missing": afm_missing_mask,
+
+    "fhr_zero": fhr_zero_mask,
+    "fhr_below50": fhr_below50_mask,
+    "fhr_above210": fhr_above210_mask,
+    "fhr_jumps_gt25": fhr_jump_mask,
+
+    "ua_negative": ua_negative_mask,
+    "afm_negative": afm_negative_mask,
+
+    "ua_constant_ge10s": ua_constant_mask,
+    "afm_constant_ge10s": afm_constant_mask
 }
 
 print("\n--- MASKE BOYUTLARI ---")
