@@ -7,6 +7,7 @@ import random
 from time import perf_counter
 
 import numpy as np
+import pandas as pd
 import torch
 from torch import nn
 from torch.utils.data import Dataset, DataLoader
@@ -26,6 +27,13 @@ from prepare_modeling_dataset import (
 )
 
 from evaluation_metrics import score_predictions
+from train import MODEL_PREDICTION_COLUMNS, run_grouped_model
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUTPUT_PATH = ROOT / "results/stage-7/cnn"
+MODEL_NAME = "CNN"
+
 
 
 # --------------------------------------------------
@@ -561,6 +569,381 @@ def run_pilot(epochs, threads, device_name="cpu"):
 # COMMAND LINE
 # --------------------------------------------------
 
+
+def run_nested_cv(
+    epochs,
+    threads,
+    device_name="cpu",
+    synthetic_inputs=None,
+):
+
+    torch.set_num_threads(threads)
+
+    device = torch.device(device_name)
+
+    if device_name == "mps":
+        if not torch.backends.mps.is_available():
+            raise RuntimeError("MPS is not available")
+
+    if synthetic_inputs is None:
+
+        verify_input_hashes()
+
+        _, y, folds = load_modeling_inputs()
+
+        raw, sequence_ids = load_raw_signals()
+
+    else:
+
+        raw, sequence_ids, y, folds = synthetic_inputs
+
+    assert set(sequence_ids) == set(y.index)
+
+    config = json.loads(CONFIG_PATH.read_text())
+
+    targets = (
+        folds[["sequence_id", "source_record_group"]]
+        .drop_duplicates()
+        .copy()
+    )
+
+    targets["D_SD"] = targets["sequence_id"].map(y)
+
+    group_lookup = targets.set_index(
+        "sequence_id"
+    )["source_record_group"]
+
+    history_records = []
+    settings_records = []
+    normalization_records = []
+    inner_records = []
+
+    def make_loader(X, labels, training):
+
+        return DataLoader(
+            CTGDataset(
+                X,
+                labels,
+                augment=training,
+            ),
+            batch_size=BATCH_SIZE,
+            shuffle=training,
+            num_workers=0,
+        )
+
+    def fit_fold(fold):
+
+        started = perf_counter()
+
+        metadata = {
+            "scenario": "A",
+            "reader": "",
+            "model": MODEL_NAME,
+            "repeat": fold.repeat,
+            "outer_fold": fold.outer_fold,
+            "seed": fold.seed,
+        }
+
+        outer_train = pd.DataFrame({
+            "inner_fold": fold.inner_folds,
+            "source_record_group": group_lookup.loc[
+                fold.train_y.index
+            ],
+        }, index=fold.train_y.index)
+
+        best_epochs = []
+        best_losses = []
+
+        for inner_fold in (1, 2, 3):
+
+            train, validation = get_inner_fold(
+                outer_train,
+                inner_fold,
+            )
+
+            set_seed(fold.seed)
+
+            normalizer = CTGNormalizer()
+
+            X_train = normalizer.fit_transform(
+                get_signal_rows(
+                    raw, sequence_ids, train.index
+                )
+            )
+
+            X_val = normalizer.transform(
+                get_signal_rows(
+                    raw, sequence_ids, validation.index
+                )
+            )
+
+            train_loader = make_loader(
+                X_train,
+                fold.train_y.loc[train.index],
+                True,
+            )
+
+            val_loader = make_loader(
+                X_val,
+                fold.train_y.loc[validation.index],
+                False,
+            )
+
+            model = CTGCNN().to(device)
+
+            history, best_epoch, best_mae = fit_model(
+                model,
+                train_loader,
+                val_loader,
+                device,
+                epochs,
+            )
+
+            best_epochs.append(best_epoch)
+            best_losses.append(best_mae)
+
+            inner_records.append({
+                **metadata,
+                "inner_fold": inner_fold,
+                "best_epoch": best_epoch,
+                "best_mae": best_mae,
+                "train_size": len(train),
+                "validation_size": len(validation),
+            })
+
+            normalization_records.append({
+                **metadata,
+                "phase": "inner",
+                "inner_fold": inner_fold,
+                **normalizer.settings(),
+            })
+
+            for row in history:
+
+                history_records.append({
+                    **metadata,
+                    "phase": "inner",
+                    "inner_fold": inner_fold,
+                    **row,
+                })
+
+            del model, train_loader, val_loader
+            del X_train, X_val
+
+        selected_epochs = int(
+            np.median(best_epochs)
+        )
+
+        assert selected_epochs >= 1
+
+        # Refit using only outer training records.
+
+        set_seed(fold.seed)
+
+        normalizer = CTGNormalizer()
+
+        X_train = normalizer.fit_transform(
+            get_signal_rows(
+                raw,
+                sequence_ids,
+                fold.train_y.index,
+            )
+        )
+
+        train_loader = make_loader(
+            X_train,
+            fold.train_y,
+            True,
+        )
+
+        model = CTGCNN().to(device)
+
+        criterion = nn.HuberLoss(delta=1.0)
+
+        optimizer = torch.optim.Adam(
+            model.parameters(),
+            lr=LEARNING_RATE,
+        )
+
+        for epoch in range(1, selected_epochs + 1):
+
+            start = perf_counter()
+
+            loss = train_epoch(
+                model,
+                train_loader,
+                optimizer,
+                criterion,
+                device,
+            )
+
+            history_records.append({
+                **metadata,
+                "phase": "outer_refit",
+                "inner_fold": None,
+                "epoch": epoch,
+                "train_huber_loss": loss,
+                "validation_mae": None,
+                "seconds": perf_counter() - start,
+            })
+
+        normalization_records.append({
+            **metadata,
+            "phase": "outer_refit",
+            "inner_fold": None,
+            **normalizer.settings(),
+        })
+
+        # Outer test: inference only.
+
+        X_test = normalizer.transform(
+            get_signal_rows(
+                raw,
+                sequence_ids,
+                fold.test_ids,
+            )
+        )
+
+        test_loader = make_loader(
+            X_test,
+            np.zeros(len(fold.test_ids)),
+            False,
+        )
+
+        prediction, _ = predict(
+            model,
+            test_loader,
+            device,
+        )
+
+        assert np.isfinite(prediction).all()
+
+        elapsed = perf_counter() - started
+
+        settings_records.append({
+            **metadata,
+            "target": "D_SD",
+            "selected_epochs": selected_epochs,
+            "inner_best_epochs": json.dumps(best_epochs),
+            "inner_mae": float(np.mean(best_losses)),
+            "max_epochs": epochs,
+            "patience": PATIENCE,
+            "batch_size": BATCH_SIZE,
+            "learning_rate": LEARNING_RATE,
+            "dropout": DROPOUT,
+            "crop_length": CROP_LENGTH,
+            "device": device_name,
+            "threads": threads,
+            "adapter_seconds": elapsed,
+        })
+
+        print(
+            f"Repeat {fold.repeat}, "
+            f"Outer {fold.outer_fold}: "
+            f"Selected epochs={selected_epochs}, "
+            f"Seconds={elapsed:.2f}",
+            flush=True,
+        )
+
+        return pd.DataFrame(
+            {"y_pred": prediction},
+            index=fold.test_ids,
+        )
+
+    pred_df, metrics_df = run_grouped_model(
+        folds,
+        targets,
+        fit_fold,
+        model=MODEL_NAME,
+        scenario="A",
+        reader="",
+        target="D_SD",
+        high_quantile=config["high_quantile"],
+    )
+
+    assert list(pred_df.columns) == MODEL_PREDICTION_COLUMNS
+    assert len(pred_df) == len(y) * 3
+
+    assert not pred_df.duplicated(
+        ["sequence_id", "repeat"]
+    ).any()
+
+    assert len(metrics_df) == 15
+    assert len(inner_records) == 45
+
+    settings_df = pd.DataFrame(settings_records)
+
+    metrics_df = metrics_df.merge(
+        settings_df,
+        on=[
+            "scenario", "reader", "model",
+            "repeat", "outer_fold", "seed", "target",
+        ],
+        validate="one_to_one",
+    )
+
+    if synthetic_inputs is not None:
+
+        print("CNN SYNTHETIC INTEGRATION: PASS")
+
+        return {
+            "predictions": pred_df,
+            "metrics": metrics_df,
+            "settings": settings_df,
+            "history": pd.DataFrame(history_records),
+            "normalization": pd.DataFrame(
+                normalization_records
+            ),
+            "inner_validation": pd.DataFrame(
+                inner_records
+            ),
+        }
+
+    OUTPUT_PATH.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    pred_df.to_csv(
+        OUTPUT_PATH / "predictions.csv.gz",
+        index=False,
+        compression={"method": "gzip", "mtime": 0},
+    )
+
+    tables = {
+        "fold_metrics.csv": metrics_df,
+        "model_settings.csv": settings_df,
+        "training_history.csv": pd.DataFrame(
+            history_records
+        ),
+        "normalization_settings.csv": pd.DataFrame(
+            normalization_records
+        ),
+        "inner_validation.csv": pd.DataFrame(
+            inner_records
+        ),
+    }
+
+    for name, table in tables.items():
+
+        table.to_csv(
+            OUTPUT_PATH / name,
+            index=False,
+        )
+
+    summary = metrics_df[
+        ["mae", "rmse", "spearman", "pr_auc_ap"]
+    ].agg(["mean", "std", "count"])
+
+    summary.to_csv(
+        OUTPUT_PATH / "model_summary.csv"
+    )
+
+    print(summary)
+    print("Saved:", OUTPUT_PATH)
+    print("CNN NESTED CV: COMPLETE")
+
+
 def main():
 
     parser = argparse.ArgumentParser()
@@ -576,6 +959,11 @@ def main():
 
     mode.add_argument(
         "--pilot",
+        action="store_true",
+    )
+
+    mode.add_argument(
+        "--full",
         action="store_true",
     )
 
@@ -609,6 +997,15 @@ def main():
     elif args.pilot:
 
         run_pilot(
+            args.epochs,
+            args.threads,
+            args.device,
+        )
+
+
+    elif args.full:
+
+        run_nested_cv(
             args.epochs,
             args.threads,
             args.device,

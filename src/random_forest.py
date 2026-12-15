@@ -2,7 +2,6 @@
 
 import argparse
 import json
-from itertools import product
 from time import perf_counter
 
 import numpy as np
@@ -24,7 +23,7 @@ if __package__:
         get_inner_fold,
     )
     from .evaluation_metrics import score_predictions
-    from .train import PREDICTION_COLUMNS
+    from .train import MODEL_PREDICTION_COLUMNS, run_grouped_model
 else:
     from prepare_modeling_dataset import (
         ROOT,
@@ -35,7 +34,7 @@ else:
         get_inner_fold,
     )
     from evaluation_metrics import score_predictions
-    from train import PREDICTION_COLUMNS
+    from train import MODEL_PREDICTION_COLUMNS, run_grouped_model
 
 
 MODEL_NAME = "RF"
@@ -244,157 +243,142 @@ def run_nested_cv(X, y, folds, threads, grid):
 
     config = json.loads(CONFIG_PATH.read_text())
 
-    predictions = []
-    metrics_records = []
     search_records = []
     importance_records = []
+    settings_records = []
 
-    for repeat in (1, 2, 3):
-
-        for outer_fold in (1, 2, 3, 4, 5):
-
-            start = perf_counter()
-
-            train, test = get_outer_fold(
-                folds,
-                repeat,
-                outer_fold,
-            )
-
-            seed = int(train["seed"].iloc[0])
-
-            params, inner_mae, search = tune_model(
-                X,
-                y,
-                train,
-                grid,
-                seed,
-                threads,
-            )
-
-            for record in search:
-
-                search_records.append({
-                    "repeat": repeat,
-                    "outer_fold": outer_fold,
-                    **record,
-                })
-
-            model = build_model(
-                params,
-                seed,
-                threads,
-            )
-
-            model.fit(
-                X.loc[train.index],
-                y.loc[train.index],
-            )
-
-            prediction = model.predict(
-                X.loc[test.index]
-            )
-
-            cutoff = float(
-                y.loc[train.index].quantile(
-                    config["high_quantile"]
-                )
-            )
-
-            high = (
-                y.loc[test.index] >= cutoff
-            ).astype(int)
-
-            scores = score_predictions(
-                y.loc[test.index],
-                high,
-                prediction,
-            )
-
-            elapsed = perf_counter() - start
-
-            predictions.append(
-                test.reset_index().assign(
-                    scenario="A",
-                    reader="",
-                    model=MODEL_NAME,
-                    y_true=y.loc[test.index].to_numpy(),
-                    y_pred=prediction,
-                    D_high=high.to_numpy(),
-                    y_score=prediction,
-                    target="D_SD",
-                )
-            )
-
-            selected = model.named_steps[
-                "constant_filter"
-            ].get_support()
-
-            metrics_records.append({
-                "scenario": "A",
-                "target": "D_SD",
-                "model": MODEL_NAME,
-                "repeat": repeat,
-                "outer_fold": outer_fold,
-                "seed": seed,
-                "train_size": len(train),
-                "test_size": len(test),
-                "cutoff": cutoff,
-                "trees": params["n_estimators"],
-                "inner_mae": inner_mae,
-                "settings": json.dumps(params),
-                "selected_features": int(selected.sum()),
-                "fit_predict_seconds": elapsed,
-                **scores,
-            })
-
-            importance = model.named_steps[
-                "regressor"
-            ].feature_importances_
-
-            for feature, value in zip(
-                X.columns[selected],
-                importance,
-            ):
-
-                importance_records.append({
-                    "repeat": repeat,
-                    "outer_fold": outer_fold,
-                    "feature": feature,
-                    "importance": float(value),
-                })
-
-            print(
-                f"Repeat {repeat}, "
-                f"Outer {outer_fold}: "
-                f"MAE={scores['mae']:.4f}, "
-                f"seconds={elapsed:.2f}",
-                flush=True,
-            )
-
-    pred_df = pd.concat(
-        predictions,
-        ignore_index=True,
+    targets = (
+        folds[["sequence_id", "source_record_group"]]
+        .drop_duplicates()
+        .copy()
     )
 
-    columns = [
-        *PREDICTION_COLUMNS,
-        "y_score",
-        "target",
-        "seed",
-    ]
+    targets["D_SD"] = targets["sequence_id"].map(y)
 
-    pred_df = pred_df[columns]
+    def fit_fold(fold):
 
+        metadata = {
+            "scenario": "A",
+            "reader": "",
+            "model": MODEL_NAME,
+            "repeat": fold.repeat,
+            "outer_fold": fold.outer_fold,
+            "seed": fold.seed,
+        }
+
+        start = perf_counter()
+
+        outer_train = pd.DataFrame({
+            "inner_fold": fold.inner_folds,
+            "source_record_group": (
+                targets.set_index("sequence_id")
+                .loc[fold.train_y.index, "source_record_group"]
+            ),
+        }, index=fold.train_y.index)
+
+        params, inner_mae, search = tune_model(
+            X,
+            fold.train_y,
+            outer_train,
+            grid,
+            fold.seed,
+            threads,
+        )
+
+        for record in search:
+            search_records.append({
+                **metadata,
+                **record,
+            })
+
+        model = build_model(
+            params,
+            fold.seed,
+            threads,
+        )
+
+        model.fit(
+            X.loc[fold.train_y.index],
+            fold.train_y,
+        )
+
+        prediction = model.predict(
+            X.loc[fold.test_ids]
+        )
+
+        selected = model.named_steps[
+            "constant_filter"
+        ].get_support()
+
+        elapsed = perf_counter() - start
+
+        settings_records.append({
+            **metadata,
+            "target": "D_SD",
+            "trees": params["n_estimators"],
+            "inner_mae": inner_mae,
+            "settings": json.dumps(params),
+            "selected_features": int(selected.sum()),
+            "adapter_seconds": elapsed,
+        })
+
+        importance = model.named_steps[
+            "regressor"
+        ].feature_importances_
+
+        for feature, value in zip(
+            X.columns[selected],
+            importance,
+        ):
+            importance_records.append({
+                **metadata,
+                "feature": feature,
+                "importance": float(value),
+            })
+
+        print(
+            f"Repeat {fold.repeat}, "
+            f"Outer {fold.outer_fold}: "
+            f"Inner MAE={inner_mae:.4f}, "
+            f"seconds={elapsed:.2f}",
+            flush=True,
+        )
+
+        return pd.DataFrame(
+            {"y_pred": prediction},
+            index=fold.test_ids,
+        )
+
+    pred_df, metrics_df = run_grouped_model(
+        folds,
+        targets,
+        fit_fold,
+        model=MODEL_NAME,
+        scenario="A",
+        reader="",
+        target="D_SD",
+        high_quantile=config["high_quantile"],
+    )
+
+    assert list(pred_df.columns) == MODEL_PREDICTION_COLUMNS
     assert len(pred_df) == 3701 * 3
 
     assert not pred_df.duplicated(
         ["sequence_id", "repeat"]
     ).any()
 
-    metrics_df = pd.DataFrame(metrics_records)
-
     assert len(metrics_df) == 15
+
+    settings_df = pd.DataFrame(settings_records)
+
+    metrics_df = metrics_df.merge(
+        settings_df,
+        on=[
+            "scenario", "reader", "model",
+            "repeat", "outer_fold", "seed", "target",
+        ],
+        validate="one_to_one",
+    )
 
     OUTPUT_PATH.mkdir(
         parents=True,
@@ -409,6 +393,11 @@ def run_nested_cv(X, y, folds, threads, grid):
 
     metrics_df.to_csv(
         OUTPUT_PATH / "fold_metrics.csv",
+        index=False,
+    )
+
+    settings_df.to_csv(
+        OUTPUT_PATH / "model_settings.csv",
         index=False,
     )
 
