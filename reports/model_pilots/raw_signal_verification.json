@@ -1,0 +1,40 @@
+{
+  "segments": 3701,
+  "source_groups": 1357,
+  "samples_per_channel": 1024,
+  "metadata_equal": true,
+  "official_ids_equal": true,
+  "official_groups_equal": true,
+  "channels": {
+    "fhr": {
+      "shape": [
+        3701,
+        1024
+      ],
+      "missing_count": 213375,
+      "missing_mask_equal": true,
+      "values_equal": true
+    },
+    "ua": {
+      "shape": [
+        3701,
+        1024
+      ],
+      "missing_count": 70889,
+      "missing_mask_equal": true,
+      "values_equal": true
+    },
+    "afm": {
+      "shape": [
+        3701,
+        1024
+      ],
+      "missing_count": 3169035,
+      "missing_mask_equal": true,
+      "values_equal": true
+    }
+  },
+  "excel_sha256": "490ae0246f40ffb023672484964f396f0377490234feda7edee77ce1e0531837",
+  "pkl_sha256": "a299fc68c7bfe25700d2dd34ba60408d602de50318df2d4a384aec788d0c05ff",
+  "verification": "PASS"
+}
