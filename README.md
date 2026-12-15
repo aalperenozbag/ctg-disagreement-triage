@@ -79,6 +79,8 @@ K0 predicts the mean training-set `D_SD` for every segment in the corresponding 
 
 When shared team outputs are available, pass their paths with `--targets` and `--features` to use the shared `D_SD` values and check that the feature table covers the same segment IDs. The feature check validates alignment. K0 uses its training target mean as the prediction.
 
+The [Scenario A feasibility notes](docs/stage-6-feasibility.md) contain the K0–K3 and M1 commands, the signal feature contract, and the preliminary outer-fold comparison.
+
 ## Five-week roadmap
 
 | Week | Milestone |

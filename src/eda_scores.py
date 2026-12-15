@@ -250,7 +250,7 @@ def save_statistics(statistics):
     )
 
     print(f"Saved: {output_path}")
- 
+
 def main():
     df = load_scores()
 
