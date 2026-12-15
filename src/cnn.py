@@ -899,49 +899,67 @@ def run_nested_cv(
             ),
         }
 
-    OUTPUT_PATH.mkdir(
+    save_cnn_results(
+        {
+            "predictions": pred_df,
+            "metrics": metrics_df,
+            "settings": settings_df,
+            "history": pd.DataFrame(history_records),
+            "normalization": pd.DataFrame(
+                normalization_records
+            ),
+            "inner_validation": pd.DataFrame(
+                inner_records
+            ),
+        },
+        OUTPUT_PATH,
+    )
+
+    print("CNN NESTED CV: COMPLETE")
+
+
+def save_cnn_results(results, output_path):
+
+    output_path = Path(output_path)
+
+    output_path.mkdir(
         parents=True,
         exist_ok=True,
     )
 
-    pred_df.to_csv(
-        OUTPUT_PATH / "predictions.csv.gz",
+    results["predictions"].to_csv(
+        output_path / "predictions.csv.gz",
         index=False,
         compression={"method": "gzip", "mtime": 0},
     )
 
     tables = {
-        "fold_metrics.csv": metrics_df,
-        "model_settings.csv": settings_df,
-        "training_history.csv": pd.DataFrame(
-            history_records
-        ),
-        "normalization_settings.csv": pd.DataFrame(
-            normalization_records
-        ),
-        "inner_validation.csv": pd.DataFrame(
-            inner_records
-        ),
+        "fold_metrics.csv": results["metrics"],
+        "model_settings.csv": results["settings"],
+        "training_history.csv": results["history"],
+        "normalization_settings.csv": results["normalization"],
+        "inner_validation.csv": results["inner_validation"],
     }
 
     for name, table in tables.items():
 
         table.to_csv(
-            OUTPUT_PATH / name,
+            output_path / name,
             index=False,
         )
 
-    summary = metrics_df[
+    summary = results["metrics"][
         ["mae", "rmse", "spearman", "pr_auc_ap"]
     ].agg(["mean", "std", "count"])
 
     summary.to_csv(
-        OUTPUT_PATH / "model_summary.csv"
+        output_path / "model_summary.csv"
     )
 
     print(summary)
-    print("Saved:", OUTPUT_PATH)
-    print("CNN NESTED CV: COMPLETE")
+    print("Saved:", output_path)
+
+    return summary
 
 
 def main():
@@ -970,7 +988,11 @@ def main():
     parser.add_argument(
         "--epochs",
         type=int,
-        default=5,
+        default=None,
+        help=(
+            "Maximum epochs. Pilot default: 5. "
+            "Required explicitly for full training."
+        ),
     )
 
     parser.add_argument(
@@ -986,6 +1008,14 @@ def main():
     )
 
     args = parser.parse_args()
+
+    if args.full and args.epochs is None:
+        parser.error(
+            "--full requires an explicit --epochs value"
+        )
+
+    if args.epochs is None:
+        args.epochs = 5
 
     if args.epochs < 1 or args.threads < 1:
         parser.error("Positive values required")

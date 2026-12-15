@@ -1,0 +1,4 @@
+channel,lower_threshold,upper_threshold,threshold_scope
+FHR,0.0224609375,0.0595703125,full_dataset_descriptive
+UA,0.0,0.009765625,full_dataset_descriptive
+AFM,0.8076171875,0.900390625,full_dataset_descriptive
