@@ -61,6 +61,14 @@ fhr_jump_mask[:, 1:] = (
     (np.abs(np.diff(raw_fhr, axis=1)) > 25)
 )
 
+# Global FHR artifact mask
+fhr_artifact_mask = (
+    fhr_zero_mask |
+    fhr_below50_mask |
+    fhr_above210_mask |
+    fhr_jump_mask
+)
+
 # UA ve AFM negatif değerleri
 ua_negative_mask = raw_ua < 0
 afm_negative_mask = raw_afm < 0
@@ -184,6 +192,12 @@ def interpolate_short_gaps(signal, max_gap=14):
             left_value = processed[start - 1]
             right_value = processed[end]
 
+            if not (
+                np.isfinite(left_value)
+                and np.isfinite(right_value)
+            ):
+                continue
+
             processed[start:end] = np.linspace(
                 left_value,
                 right_value,
@@ -203,9 +217,14 @@ for channel in ["fhr", "ua"]:
 
     original = signals[channel]
 
+    cleaned = original.astype(float).copy()
+
+    if channel == "fhr":
+        cleaned[fhr_artifact_mask] = np.nan
+
     processed = np.array([
         interpolate_short_gaps(segment, max_gap=14)
-        for segment in original
+        for segment in cleaned
     ])
 
     processed_signals[channel] = processed
@@ -216,7 +235,10 @@ for channel in ["fhr", "ua"]:
 
     print(
         "Doldurulan örnek:",
-        np.isnan(original).sum() - np.isnan(processed).sum()
+        np.sum(
+            np.isnan(cleaned) &
+            np.isfinite(processed)
+        )
     )
 
 
@@ -290,7 +312,7 @@ processed_fhr = processed_signals["fhr"]
 
 # İnterpolasyonla doldurulan örnekler
 interpolated_mask = (
-    np.isnan(original_fhr) &
+    (np.isnan(original_fhr) | fhr_artifact_mask) &
     np.isfinite(processed_fhr)
 )
 
@@ -355,6 +377,16 @@ masks = {
     "fhr_above210": fhr_above210_mask,
     "fhr_jumps_gt25": fhr_jump_mask,
 
+    "fhr_raw_artifacts": fhr_artifact_mask,
+
+    "fhr_artifacts_interpolated": (
+        fhr_artifact_mask & interpolated_mask
+    ),
+
+    "fhr_artifacts_remaining_nan": (
+        fhr_artifact_mask & np.isnan(processed_fhr)
+    ),
+
     "ua_negative": ua_negative_mask,
     "afm_negative": afm_negative_mask,
 
@@ -377,7 +409,12 @@ processed_data = {
     "metadata": data["metadata"],
     "masks": masks,
     "preprocessing": {
-        "method": "linear interpolation",
+        "method": "global FHR artifact cleaning followed by linear interpolation",
+        "fhr_valid_range_bpm": [50, 210],
+        "fhr_jump_threshold_bpm": 25,
+        "fhr_jump_marking": "second sample of adjacent finite pair",
+        "fhr_artifact_policy": "set to NaN before interpolation",
+        "raw_signals_preserved": True,
         "max_gap_seconds": 14,
         "long_gaps": "kept as NaN",
         "leading_trailing_gaps": "kept as NaN",
@@ -459,5 +496,32 @@ print(
     "FHR interpolasyon sayısı:",
     np.sum(saved_data["masks"]["fhr_interpolated"])
 )
+
+assert not np.isinf(saved_fhr).any()
+
+assert not np.any(
+    np.isfinite(saved_fhr) &
+    ((saved_fhr < 50) | (saved_fhr > 210))
+)
+
+assert np.array_equal(
+    saved_data["signals"]["afm"],
+    raw_afm,
+    equal_nan=True
+)
+
+for channel in ["fhr", "ua", "afm"]:
+    assert saved_data["signals"][channel].shape == (3701, 1024)
+
+print("\n--- GLOBAL FHR CLEANING ---")
+print("Raw invalid samples:", raw_fhr_outlier_mask.sum())
+print("Raw jump samples:", fhr_jump_mask.sum())
+print("Total unique artifact samples:", fhr_artifact_mask.sum())
+print("Artifacts interpolated:", masks["fhr_artifacts_interpolated"].sum())
+print("Artifacts remaining NaN:", masks["fhr_artifacts_remaining_nan"].sum())
+print("Processed FHR below 50:", np.sum(saved_fhr < 50))
+print("Processed FHR above 210:", np.sum(saved_fhr > 210))
+print("Processed FHR NaN:", np.isnan(saved_fhr).sum())
+print("GLOBAL FHR CLEANING: PASS")
 
 print("\nPreprocessing işlemi tamamlandı.")

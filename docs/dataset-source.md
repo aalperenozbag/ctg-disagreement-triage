@@ -4,7 +4,7 @@
 
 **Dataset Title:**
 
-An Open Expert-Rated Real-World Cardiotocography Dataset and a Unified Benchmark of 10 Time-Series Models
+An Open Expert-Rated Real-World Cardiotocography Dataset and a Unified Benchmark of 10 Time-Series Models: Dataset, Code, and Reproducibility Materials
 
 **Resource Type:** Dataset
 
@@ -57,5 +57,41 @@ Therefore, patient-level independence cannot be established.
 
 ## Citation
 
-The complete bibliographic citation will be added
-after verifying the dataset creators and publication date.
+### Full Bibliographic Reference
+
+Karataş, Ferhat; Duman, Erkan; Aslan, Melike Başpınar; Şenol Karataş, Sevim (2026).
+*An Open Expert-Rated Real-World Cardiotocography Dataset and a Unified Benchmark of 10 Time-Series Models: Dataset, Code, and Reproducibility Materials* [Data set].
+Zenodo.
+https://doi.org/10.5281/zenodo.22894097
+
+### Publication Metadata
+
+- Authors: Karataş, Ferhat; Duman, Erkan; Aslan, Melike Başpınar; Şenol Karataş, Sevim
+- Publication date: 2026-09-22
+- DOI: 10.5281/zenodo.22894097
+- Repository: Zenodo
+- License: CC BY 4.0
+- Version: Not specified in the repository metadata.
+
+### Attribution and Modifications
+
+This project reuses the original CTG dataset under
+the Creative Commons Attribution 4.0 International license.
+
+Project-specific modifications include:
+
+- Signal parsing and validation.
+- Raw signal quality analysis.
+- Global FHR artifact cleaning.
+- Short-gap linear interpolation.
+- Segment-level feature extraction.
+- Algorithmic event candidate detection.
+- Group-aware evaluation preparation.
+
+These modifications are project-specific and do not
+represent clinical validation or endorsement by the
+original dataset authors.
+
+### Metadata Source
+
+https://zenodo.org/api/records/22894097
