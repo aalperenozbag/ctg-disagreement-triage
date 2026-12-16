@@ -6,10 +6,14 @@ Alperen reported supervisor approval on 16 December for A as the primary scenari
 * Preselect direct XGBoost for S4. Use the six learning rate and depth pairs in config/feasibility.json, subsample 0.8, up to 500 trees, patience 20. Select minimum mean inner MAE and refit for the median best round. Explain these outer predictions with native TreeSHAP. Never select models on outer results.
 * Predict doctoravg from the same inputs with five XGBoost fits using the fixed K2 recipe (100 trees, depth 3, rate 0.1). Seeds are the repeat seed plus 0 through 4. S1 is minus the absolute distance of their mean from 50. S2 is their sample variance. B includes the known first score as a feature in both controls.
 * S3 uses the mean raw missing percentage over FHR and UA (AFM absence has a separate meaning). S5 uses the sample SD of three predicted scores in A. In B use the mean absolute distance of the other two predictions from the known score. Oracle uses the observed target only for retrospective comparison.
-* For budgets 5, 10, 15, 20, 30 and 50 percent use ceiling of budget times fold size. Sort descending, then ascending sequence_id. S0 averages selection over 1,000 independent random permutations per outer test fold. Average metrics across permutations, never rank the mean rank. Recall is undefined with no positives.
+* For budgets 5, 10, 15, 20, 30 and 50 percent, use `budget_to_k` from `src/budget_metrics.py` for every strategy, including S0. Round down within each outer test fold, with at least one segment. At 10% of 955 segments, select 95. Sort descending, then ascending sequence_id. S0 averages selection over 1,000 independent random permutations per outer test fold. Average metrics across permutations, never rank the mean rank. Recall is undefined with no positives.
 * Use AP for PR-AUC. Single-class AP and constant-score Spearman are undefined. Use 2,000 paired source-group bootstrap draws with seed 42 and percentile 95% intervals. Preserve repeated observations together. Use held-out Logistic probability of D_high for Brier and reliability plots. No test-set recalibration.
 
 ## Reproduce the handoff
+
+For the completed Turn 3 table, run `python -m src.stage7_report --turn3 --output .venv/turn3-review` in the project environment with a fresh destination. This reads the tracked Scenario A predictions under `results/2026-12-16/` from `ceyda-rf-scenario-a`, `ceyda-cnn-scenario-a` and `mine-linear-models`. It verifies the submitted fold metrics, rebuilds the A comparison, S5, probabilities and calibration, and needs no local model checkpoints. The [shared table](../results/2026-12-16/alperen-stage7-report/table2.md) also contains separate provisional B sections.
+
+The A and B S0 weights were regenerated after correcting the earlier upward rounding. The correction preserves the original permutations, all model predictions and Table 2.
 
 Use the project Python 3.11 environment from the repository root. The commands below assume fresh output directories. The default full run uses four concurrent rotations, two XGBoost threads per fit and the existing grouped splits. Use the same thread count when reproducing results.
 
@@ -30,7 +34,7 @@ The common runner accepts the named reader, D_B target and grouped split metadat
 
 The report accepts `--team DIR --output NEW_DIR`. Put complete predictions.csv.gz files under DIR/A, DIR/B-doctor1, DIR/B-doctor2, DIR/B-doctor3 with distinct filenames per submission. Each file must contain one rotation, the shared schema and one or more of RF, CNN, Ridge, Ridge_Raters and Logistic. Logistic uses D_high as target and y_true, with positive-class probability in probability and y_score. Ridge_Raters supplies predicted_doctor1 through predicted_doctor3 in A, or the two unknown heads in B. Each delivered model must cover all 11,103 held-out rows exactly once and match reader-specific labels, keys and seeds. Run the report into a fresh directory when any team delivery arrives.
 
-Integration checks reuse Mine's A implementation and its fold-local linear functions for the supplemental B checks. They do not constitute a submission by Mine. Team files take precedence. Missing models and independent checks are identified in coverage.csv. No RF or CNN predictions are imputed.
+Scenario A uses the three tracked submissions by default. Supplemental B integration checks use Mine's fold-local linear functions and remain provisional. Team files take precedence. Missing models and independent checks are identified in coverage.csv. No RF or CNN predictions are imputed.
 
 ## Reading the files
 

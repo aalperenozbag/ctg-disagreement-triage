@@ -2,13 +2,13 @@
 import numpy as np
 import pandas as pd
 
+from .budget_metrics import BUDGETS, budget_to_k
 from .evaluation_metrics import score_predictions, calculate_pr_auc
 from .group_bootstrap import METRICS, _weighted_ap
 from .split_data import KEYS
 from .stage7_xgb import FOLD, MEMBERS
 
 MATCH = [*FOLD, *KEYS, "seed"]
-BUDGETS = (5, 10, 15, 20, 30, 50)
 
 
 def reference(folds, targets, reader):
@@ -121,7 +121,7 @@ def intervals(scores, boot):
 def random_selection(n, seed, draws=1000):
     """Average selection indicators, preserving expected recall and precision."""
     rng = np.random.default_rng(seed)
-    k = (np.array(BUDGETS) * n + 99) // 100
+    k = np.array([budget_to_k(n, percent) for percent in BUDGETS])
     hits = np.zeros((n, len(k)), dtype=int)
     for _ in range(draws):
         hits += rng.permutation(n)[:, None] < k

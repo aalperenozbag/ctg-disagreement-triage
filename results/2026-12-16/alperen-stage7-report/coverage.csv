@@ -5,11 +5,11 @@ A,K2,full_grid,11103
 A,K3,full_grid,11103
 A,M1,full_grid,11103
 A,XGBoost,stage7,11103
-A,Ridge,integration_check,11103
-A,Ridge_Raters,integration_check,11103
-A,Logistic,integration_check,11103
-A,RF,missing,0
-A,CNN,missing,0
+A,Ridge,team,11103
+A,Ridge_Raters,team,11103
+A,Logistic,team,11103
+A,RF,team,11103
+A,CNN,team,11103
 B-doctor1,XGBoost,stage7,11103
 B-doctor1,Ridge,integration_check,11103
 B-doctor1,Ridge_Raters,integration_check,11103
