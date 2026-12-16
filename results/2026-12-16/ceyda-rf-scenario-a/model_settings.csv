@@ -1,0 +1,16 @@
+scenario,reader,model,repeat,outer_fold,seed,target,trees,inner_mae,settings,selected_features,adapter_seconds
+A,,RF,1,1,42,D_SD,500,0.6575966599149643,"{""n_estimators"": 500, ""max_depth"": null, ""min_samples_leaf"": 1}",86,262.20670079198317
+A,,RF,1,2,42,D_SD,500,0.6445582415914526,"{""n_estimators"": 500, ""max_depth"": null, ""min_samples_leaf"": 1}",86,158.04118629201548
+A,,RF,1,3,42,D_SD,500,0.6321139840098784,"{""n_estimators"": 500, ""max_depth"": null, ""min_samples_leaf"": 1}",86,142.70666249998612
+A,,RF,1,4,42,D_SD,500,0.6332225844159728,"{""n_estimators"": 500, ""max_depth"": null, ""min_samples_leaf"": 1}",86,170.9349260829913
+A,,RF,1,5,42,D_SD,500,0.624596844067438,"{""n_estimators"": 500, ""max_depth"": null, ""min_samples_leaf"": 1}",86,144.79310520802392
+A,,RF,2,1,43,D_SD,500,0.6270248342716992,"{""n_estimators"": 500, ""max_depth"": null, ""min_samples_leaf"": 1}",86,227.25870558299357
+A,,RF,2,2,43,D_SD,500,0.6270468382653203,"{""n_estimators"": 500, ""max_depth"": null, ""min_samples_leaf"": 1}",86,158.90075704202172
+A,,RF,2,3,43,D_SD,500,0.6336861122513519,"{""n_estimators"": 500, ""max_depth"": null, ""min_samples_leaf"": 1}",86,148.02706604200648
+A,,RF,2,4,43,D_SD,500,0.6263152598734599,"{""n_estimators"": 500, ""max_depth"": null, ""min_samples_leaf"": 1}",86,144.27242779100197
+A,,RF,2,5,43,D_SD,500,0.6382049751278943,"{""n_estimators"": 500, ""max_depth"": null, ""min_samples_leaf"": 1}",86,139.53952158399625
+A,,RF,3,1,44,D_SD,500,0.6326929215621289,"{""n_estimators"": 500, ""max_depth"": null, ""min_samples_leaf"": 1}",86,156.89088183399872
+A,,RF,3,2,44,D_SD,500,0.6347301885086939,"{""n_estimators"": 500, ""max_depth"": null, ""min_samples_leaf"": 1}",86,146.73866783297854
+A,,RF,3,3,44,D_SD,500,0.6462564506104481,"{""n_estimators"": 500, ""max_depth"": null, ""min_samples_leaf"": 1}",86,151.6300216249947
+A,,RF,3,4,44,D_SD,500,0.632273444886417,"{""n_estimators"": 500, ""max_depth"": null, ""min_samples_leaf"": 1}",86,149.85714895802084
+A,,RF,3,5,44,D_SD,300,0.6340358999216407,"{""n_estimators"": 300, ""max_depth"": 16, ""min_samples_leaf"": 1}",86,158.08484862497426

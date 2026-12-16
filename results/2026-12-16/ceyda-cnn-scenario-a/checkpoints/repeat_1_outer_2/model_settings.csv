@@ -1,0 +1,2 @@
+scenario,reader,model,repeat,outer_fold,seed,target,selected_epochs,inner_best_epochs,inner_mae,max_epochs,patience,batch_size,learning_rate,dropout,crop_length,device,threads,adapter_seconds
+A,,CNN,1,2,42,D_SD,30,"[30, 22, 34]",1.4035683075586955,100,15,32,0.001,0.3,900,mps,4,212.6191138330032

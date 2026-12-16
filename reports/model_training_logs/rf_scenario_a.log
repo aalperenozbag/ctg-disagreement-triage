@@ -1,0 +1,63 @@
+
+--- INPUT CHECKSUM VALIDATION ---
+workbook: PASS
+folds: PASS (line-ending equivalent)
+targets: PASS (line-ending equivalent)
+features: PASS
+config: PASS
+Repeat 1, Outer 1: Inner MAE=0.6576, seconds=262.21
+Repeat 1, Outer 1: checkpoint saved
+Repeat 1, Outer 2: Inner MAE=0.6446, seconds=158.04
+Repeat 1, Outer 2: checkpoint saved
+Repeat 1, Outer 3: Inner MAE=0.6321, seconds=142.71
+Repeat 1, Outer 3: checkpoint saved
+Repeat 1, Outer 4: Inner MAE=0.6332, seconds=170.93
+Repeat 1, Outer 4: checkpoint saved
+Repeat 1, Outer 5: Inner MAE=0.6246, seconds=144.79
+Repeat 1, Outer 5: checkpoint saved
+Repeat 2, Outer 1: Inner MAE=0.6270, seconds=227.26
+Repeat 2, Outer 1: checkpoint saved
+Repeat 2, Outer 2: Inner MAE=0.6270, seconds=158.90
+Repeat 2, Outer 2: checkpoint saved
+Repeat 2, Outer 3: Inner MAE=0.6337, seconds=148.03
+Repeat 2, Outer 3: checkpoint saved
+Repeat 2, Outer 4: Inner MAE=0.6263, seconds=144.27
+Repeat 2, Outer 4: checkpoint saved
+Repeat 2, Outer 5: Inner MAE=0.6382, seconds=139.54
+Repeat 2, Outer 5: checkpoint saved
+Repeat 3, Outer 1: Inner MAE=0.6327, seconds=156.89
+Repeat 3, Outer 1: checkpoint saved
+Repeat 3, Outer 2: Inner MAE=0.6347, seconds=146.74
+Repeat 3, Outer 2: checkpoint saved
+Repeat 3, Outer 3: Inner MAE=0.6463, seconds=151.63
+Repeat 3, Outer 3: checkpoint saved
+Repeat 3, Outer 4: Inner MAE=0.6323, seconds=149.86
+Repeat 3, Outer 4: checkpoint saved
+Repeat 3, Outer 5: Inner MAE=0.6340, seconds=158.08
+Repeat 3, Outer 5: checkpoint saved
+
+--- FINAL RF SUMMARY ---
+             mae       rmse   spearman  pr_auc_ap
+mean    0.586737   0.832312   0.957637   0.929328
+std     0.030425   0.050241   0.006072   0.013645
+count  15.000000  15.000000  15.000000  15.000000
+Saved: results/2026-12-16/ceyda-rf-scenario-a
+RANDOM FOREST NESTED CV: COMPLETE
+     3597.37 real      9491.51 user        46.75 sys
+           429260800  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              291916  page reclaims
+                3504  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                1614  voluntary context switches
+             9304197  involuntary context switches
+      53309825561990  instructions retired
+      28440594185818  cycles elapsed
+           351175496  peak memory footprint
