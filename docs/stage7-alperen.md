@@ -8,3 +8,33 @@ Alperen reported supervisor approval on 16 December for A as the primary scenari
 * S3 uses the mean raw missing percentage over FHR and UA (AFM absence has a separate meaning). S5 uses the sample SD of three predicted scores in A. In B use the mean absolute distance of the other two predictions from the known score. Oracle uses the observed target only for retrospective comparison.
 * For budgets 5, 10, 15, 20, 30 and 50 percent use ceiling of budget times fold size. Sort descending, then ascending sequence_id. S0 averages selection over 1,000 independent random permutations per outer test fold. Average metrics across permutations, never rank the mean rank. Recall is undefined with no positives.
 * Use AP for PR-AUC. Single-class AP and constant-score Spearman are undefined. Use 2,000 paired source-group bootstrap draws with seed 42 and percentile 95% intervals. Preserve repeated observations together. Use held-out Logistic probability of D_high for Brier and reliability plots. No test-set recalibration.
+
+## Reproduce the handoff
+
+Use the project Python 3.11 environment from the repository root. The commands below assume fresh output directories. The default full run uses four concurrent rotations, two XGBoost threads per fit and the existing grouped splits. Use the same thread count when reproducing results.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.stage7_xgb --full --jobs 4 --threads 2
+$env:OPENBLAS_NUM_THREADS = '1'
+$env:MKL_NUM_THREADS = '1'
+.\.venv\Scripts\python.exe -m src.mine_linear_models --features data/processed/features.csv --run-all --output results/2026-12-16/alperen-linear-check
+.\.venv\Scripts\python.exe -m src.stage7_linear_check
+.\.venv\Scripts\python.exe -m src.stage7_report
+```
+
+For a smoke test use `python -m src.stage7_xgb --pilot` (repeat 1, fold 1 in each rotation). The report rejects pilot and unfinished training runs. Use `--output` to direct a fresh training run elsewhere and pass that directory to the report with `--run`. Saved per-fold models and intermediate CSV files are local. Refit to regenerate the TreeSHAP plots from scratch.
+
+## Team handoff
+
+The common runner accepts the named reader, D_B target and grouped split metadata. For any B adapter, call `rotation(signals, indexed_targets, reader)` from `src.stage7_xgb` with sequence-indexed data. It returns the reviewed inputs plus the first score, the target column name, and a check vector for validating the target. Keep the check vector outside model code. Pass only inputs and the training slice of the target to each fit. Use the shared runner with scenario B, the same reader, and the returned target name.
+
+The report accepts `--team DIR --output NEW_DIR`. Put complete predictions.csv.gz files under DIR/A, DIR/B-doctor1, DIR/B-doctor2, DIR/B-doctor3 with distinct filenames per submission. Each file must contain one rotation, the shared schema and one or more of RF, CNN, Ridge, Ridge_Raters and Logistic. Logistic uses D_high as target and y_true, with positive-class probability in probability and y_score. Ridge_Raters supplies predicted_doctor1 through predicted_doctor3 in A, or the two unknown heads in B. Each delivered model must cover all 11,103 held-out rows exactly once and match reader-specific labels, keys and seeds. Run the report into a fresh directory when any team delivery arrives.
+
+Integration checks reuse Mine's A implementation and its fold-local linear functions for the supplemental B checks. They do not constitute a submission by Mine. Team files take precedence. Missing models and independent checks are identified in coverage.csv. No RF or CNN predictions are imputed.
+
+## Reading the files
+
+* In alperen-stage7, run.json records the input digests, configuration, software versions and training commit. Each rotation has fold_metrics.csv and predictions.csv.gz. Columns mean_seed_0 through mean_seed_4 use the seeds in ensemble_seeds in order. Timings are in seconds.
+* In alperen-stage7-report, each rotation has the checked Table 2 rows, fold scores, TreeSHAP plots and budget_inputs.csv.gz. S0_p10, for example, is a segment's fraction of selections at 10% over 1,000 permutations. Sum these weights over positives to obtain the expected hit count. Other ranks start at 1. The oracle column is reference-only. S5_source and probability source identify integration checks.
+* Each bootstrap draw samples 1,357 source groups with replacement, preserving repeat and fold assignments. Weighted midranks include ties after replication. All 15 folds must be defined per draw and 95% of draws must be valid for an interval. B reader averages use the same group multiplicities. Calibration plots pool held-out predictions into ten fixed-width bins. The fold-level Brier file supports equal-fold averaging.
+* The original feasibility run used four threads per XGBoost fit. With identical inputs and seed 42, repeating the first fold with four threads recovered the M1 choice (rate 0.03, depth 5, 500 trees), while two threads recovered the Stage 7 choice (rate 0.1, depth 3, 499 trees). These runs share a model family and should not be counted as independent evidence.
