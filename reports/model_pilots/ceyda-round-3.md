@@ -527,6 +527,84 @@ Team statistical outputs:
 
 [Bootstrap manifest](../../results/2026-12-16/mine-feasibility-full-grid/run.json)
 
+### 13.1 RF and CNN Stage 7 Integration
+
+The completed Scenario A RF and CNN predictions
+were validated using the shared Stage 7 reporting
+infrastructure.
+
+All 22,206 held-out prediction rows were accepted,
+with 11,103 predictions per model.
+
+The validation confirmed:
+
+- 3,701 unique segments.
+- 1,357 source groups.
+- 15 outer folds per model.
+- Repeat seeds 42, 43, and 44.
+- Scenario A and target D_SD.
+- Agreement with the shared fold assignments.
+- Agreement with previously saved fold metrics.
+- Successful input checksum verification.
+
+The shared Stage 7 bootstrap implementation was
+used to calculate model-specific confidence intervals.
+
+The protocol used:
+
+- 2,000 source-group bootstrap draws.
+- Seed 42.
+- Percentile 95% confidence intervals.
+- Preservation of repeated observations within groups.
+- Equal-fold metric aggregation.
+
+All 2,000 draws were valid for every reported metric
+for both models.
+
+### 13.2 RF and CNN Bootstrap Results
+
+Each cell reports the mean and sample standard
+deviation across 15 outer folds, followed by the
+95% source-group bootstrap confidence interval.
+
+| Metric | RF | CNN |
+|---|---|---|
+| MAE | 0.587 ± 0.030 [0.568, 0.608] | 1.508 ± 0.117 [1.460, 1.574] |
+| RMSE | 0.832 ± 0.050 [0.796, 0.866] | 2.088 ± 0.149 [2.018, 2.173] |
+| Spearman | 0.958 ± 0.006 [0.953, 0.962] | 0.841 ± 0.026 [0.831, 0.850] |
+| AP | 0.929 ± 0.014 [0.914, 0.942] | 0.805 ± 0.033 [0.778, 0.833] |
+
+Random Forest achieved better observed performance
+than CNN across all four metrics.
+
+The model-specific confidence intervals did not
+overlap. However, these intervals are not a direct
+paired confidence interval for the difference
+between the two models.
+
+No formal paired significance claim is made here.
+
+### 13.3 Bootstrap Reproducibility
+
+The bootstrap analysis was repeated using Python
+3.11.18 and the shared Stage 7 implementation.
+
+Both generated CSV files had identical SHA256
+checksums before and after regeneration.
+
+The analysis used fixed held-out predictions and
+did not require model retraining.
+
+Artifacts:
+
+- [RF/CNN Table 2 results](../scenario_a_model_comparison/table2_rf_cnn.csv)
+- [Validated fold metrics](../scenario_a_model_comparison/validated_metrics_rf_cnn.csv)
+- [Bootstrap analysis script](../../src/analyze_rf_cnn_bootstrap.py)
+
+These artifacts provide the Scenario A RF/CNN
+handoff for the official team Table 2. They do not
+replace the complete team report.
+
 ## 14. Computational Performance
 
 Experiments were executed on an Apple Silicon
@@ -568,21 +646,25 @@ The following limitations remain relevant:
 4. AFM amplitude variability is unavailable.
 5. Impurity-based importance does not establish causality.
 6. Channel ablation remains to be completed.
-7. RF and CNN paired group-bootstrap intervals are
-   not yet available.
+7. Model-specific RF and CNN group-bootstrap intervals
+   are available. Paired confidence intervals for the
+   differences between models remain unavailable.
 8. Fold-level variability is not a confidence interval.
 9. No clinical diagnostic validity has been established.
 10. CPU/MPS numerical equivalence remains unverified.
 11. The CNN maximum epoch budget requires explicit
     team confirmation.
-12. The team bootstrap used Python 3.12.10, whereas
-    the RF and CNN experiments used Python 3.11.18.
+12. The earlier M1 versus K2 bootstrap used Python
+    3.12.10. The RF/CNN experiments and their bootstrap
+    analysis used Python 3.11.18.
 13. Environment-level numerical equivalence remains
     to be established.
 14. Scenario B and budget-based triage experiments
     remain outside the scope of this report.
-15. Final supervisor approval and manifest status
-    require reconciliation.
+15. Alperen reported supervisor approval on 16 December
+    for Scenario A as primary and Scenario B as
+    supplementary. The earlier feasibility manifest
+    retains its historical pending approval status.
 
 The absence of identical cross-group raw signal
 triplets or feature vectors is a useful integrity
@@ -606,8 +688,8 @@ not fetal diagnosis or clinical outcome prediction.
 | quality_model_analysis_full_grid | 4 | 8 | 1 |
 | rf_full_grid_analysis | 6 | 5 | 0 |
 | cnn_full_grid_analysis | 5 | 6 | 0 |
-| scenario_a_model_comparison | 5 | 8 | 0 |
-| Total | 20 | 27 | 1 |
+| scenario_a_model_comparison | 7 | 8 | 0 |
+| Total | 22 | 27 | 1 |
 
 The table excludes this Round 3 report.
 
@@ -620,6 +702,7 @@ The table excludes this Round 3 report.
 - src/analyze_cnn_full_grid.py
 - src/compare_scenario_a_models.py
 - src/visualize_scenario_a_models.py
+- src/analyze_rf_cnn_bootstrap.py
 
 ### 16.4 Reproduction Commands
 
@@ -636,6 +719,7 @@ MPLBACKEND=Agg python -u src/analyze_cnn_full_grid.py
 
 python -u src/compare_scenario_a_models.py
 MPLBACKEND=Agg python -u src/visualize_scenario_a_models.py
+python -u -m src.analyze_rf_cnn_bootstrap
 ```
 
 The analysis commands regenerate report artifacts
@@ -653,9 +737,23 @@ epoch selection, and normalization checks have passed.
 
 Comparative tables and figures have been generated.
 
-Final repository-wide tests, result publication,
-pull request review, and pending team approvals
-remain necessary before formal Round 3 closure.
+The latest origin/main changes were integrated into
+the Ceyda branch without altering the committed
+RF/CNN experiment artifacts.
+
+All 91 repository-wide automated tests passed
+after the integration.
+
+The shared Stage 7 validation accepted all 22,206
+RF/CNN prediction rows and reproduced the saved
+metrics for all 30 model-specific outer folds.
+
+Model-specific bootstrap confidence intervals were
+computed and reproduced with identical CSV checksums.
+
+Result publication, pull request review, official
+team Table 2 refresh, and pending methodological
+approvals remain necessary for formal closure.
 
 The comparison table in this report is a supporting
 analysis artifact and does not replace the official
