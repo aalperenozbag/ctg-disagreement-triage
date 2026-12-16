@@ -1,0 +1,12 @@
+{
+  "feature_commit": "7b96e7fe94c06cf7bae9b2e60512912094ca37d5",
+  "hashes": {
+    "workbook": "490ae0246f40ffb023672484964f396f0377490234feda7edee77ce1e0531837",
+    "folds": "297677df6dfb25593a4252162e9f742dd8e206e8ffa123a2b73d2a2bed942f23",
+    "targets": "02db44cab8513caad4dd817c3fa53aaaf1139f756e119b6a810af0003376a64d",
+    "features": "e6d12a64a08251bdfb5ff8666e331668c68ceda2610f996ad57870aee9f41e88",
+    "config": "92bff929406132714ab89b3483a4f86acd7e047955f88a8edb0f15573b1ed7a7"
+  },
+  "full_grid": true,
+  "threads": 4
+}
