@@ -71,7 +71,10 @@ class Stage7Tests(unittest.TestCase):
 
     def test_s0_budget_and_reproducibility(self):
         probs = random_selection(23, [42,1,1])
-        np.testing.assert_allclose(probs.sum(0), np.ceil(np.array(BUDGETS)*23/100))
+        np.testing.assert_allclose(probs.sum(0), [1, 2, 3, 4, 6, 11])
+        ten = BUDGETS.index(10)
+        self.assertAlmostEqual(random_selection(955, 42)[:, ten].sum(), 95)
+        np.testing.assert_allclose(random_selection(3, 42).sum(0), 1)
         np.testing.assert_array_equal(probs, random_selection(23, [42,1,1]))
         self.assertTrue((np.diff(probs, axis=1) >= 0).all())
 

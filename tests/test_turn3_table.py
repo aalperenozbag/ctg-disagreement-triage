@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 
 from src.stage7_report import BASELINES, LINEAR, MATCH, OUT, REPORT, ROOT
+from src.budget_metrics import BUDGETS, budget_to_k
 
 
 class Turn3TableTests(unittest.TestCase):
@@ -41,6 +42,16 @@ class Turn3TableTests(unittest.TestCase):
             np.testing.assert_allclose(
                 [values[row.metric + suffix] for suffix in ("_mean", "_low", "_high", "_valid")],
                 [row.estimate, row.ci_low, row.ci_high, row.n_valid])
+
+    def test_s0_weights_match_review_capacity_in_all_rotations(self):
+        for rotation in ("A", "B-doctor1", "B-doctor2", "B-doctor3"):
+            data = pd.read_csv(REPORT / rotation / "budget_inputs.csv.gz")
+            groups = data.groupby(["repeat", "outer_fold"])
+            self.assertEqual(groups.ngroups, 15)
+            for key, fold in groups:
+                with self.subTest(rotation=rotation, fold=key):
+                    for b in BUDGETS:
+                        self.assertAlmostEqual(fold[f"S0_p{b}"].sum(), budget_to_k(len(fold), b))
 
     def test_s5_and_probability_are_team_predictions(self):
         mine = pd.read_csv(self.mine / "predictions.csv.gz")
