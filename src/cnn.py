@@ -573,6 +573,8 @@ def run_nested_cv(
     threads,
     device_name="cpu",
     synthetic_inputs=None,
+    output_path=None,
+    resume=False,
 ):
 
     torch.set_num_threads(threads)
@@ -596,6 +598,125 @@ def run_nested_cv(
         raw, sequence_ids, y, folds = synthetic_inputs
 
     assert set(sequence_ids) == set(y.index)
+
+    if __package__:
+        from .experiment_utils import (
+            build_manifest,
+            collect_source_paths,
+            initialize_experiment,
+            save_fold_checkpoint,
+            load_fold_checkpoint,
+            atomic_write_json,
+            atomic_write_csv,
+            utc_now,
+        )
+        from .split_data import DEFAULT_PATH
+        from .cnn_data import RAW_PATH
+    else:
+        from experiment_utils import (
+            build_manifest,
+            collect_source_paths,
+            initialize_experiment,
+            save_fold_checkpoint,
+            load_fold_checkpoint,
+            atomic_write_json,
+            atomic_write_csv,
+            utc_now,
+        )
+        from split_data import DEFAULT_PATH
+        from cnn_data import RAW_PATH
+
+    persistent = (
+        synthetic_inputs is None
+        or output_path is not None
+    )
+
+    if resume and not persistent:
+        raise ValueError("Resume requires output storage")
+
+    if output_path is None:
+        output_path = OUTPUT_PATH
+
+    output_path = Path(output_path)
+
+    if persistent:
+
+        input_paths = {
+            "workbook": DEFAULT_PATH,
+            "features": ROOT / "data/processed/features.csv",
+            "folds": ROOT / "results/folds.csv",
+            "targets": ROOT / "results/targets.csv",
+            "config": CONFIG_PATH,
+            "stage6_manifest": ROOT / "results/stage-6/run.json",
+            "raw_signals": RAW_PATH,
+            **collect_source_paths(ROOT),
+        }
+
+        settings = {
+            "device": device_name,
+            "threads": threads,
+            "max_epochs": epochs,
+            "patience": PATIENCE,
+            "batch_size": BATCH_SIZE,
+            "learning_rate": LEARNING_RATE,
+            "dropout": DROPOUT,
+            "crop_length": CROP_LENGTH,
+            "loss": "Huber",
+            "huber_delta": 1.0,
+            "optimizer": "Adam",
+            "selection_metric": "inner_mae",
+            "epoch_selection": "median_inner_best",
+            "afm_representation": "availability_mask",
+            "synthetic_test": synthetic_inputs is not None,
+        }
+
+        if synthetic_inputs is not None:
+
+            import hashlib
+
+            digest = hashlib.sha256()
+
+            for array in (
+                raw,
+                sequence_ids.to_numpy(),
+                y.to_numpy(),
+            ):
+                array = np.ascontiguousarray(array)
+                digest.update(str(array.shape).encode())
+                digest.update(str(array.dtype).encode())
+                digest.update(array.tobytes())
+
+            digest.update(
+                y.index.to_numpy().tobytes()
+            )
+
+            digest.update(
+                folds.to_csv(index=False).encode()
+            )
+
+            settings["synthetic_sha256"] = (
+                digest.hexdigest()
+            )
+
+        manifest = build_manifest(
+            root=ROOT,
+            model=MODEL_NAME,
+            settings=settings,
+            input_paths=input_paths,
+        )
+
+        manifest = initialize_experiment(
+            output_path,
+            manifest,
+            resume=resume,
+        )
+
+        manifest["status"] = "running"
+
+        atomic_write_json(
+            output_path / "run.json",
+            manifest,
+        )
 
     config = json.loads(CONFIG_PATH.read_text())
 
@@ -848,70 +969,209 @@ def run_nested_cv(
             index=fold.test_ids,
         )
 
-    pred_df, metrics_df = run_grouped_model(
-        folds,
-        targets,
-        fit_fold,
-        model=MODEL_NAME,
-        scenario="A",
-        reader="",
-        target="D_SD",
-        high_quantile=config["high_quantile"],
+    all_tables = {
+        "predictions.csv.gz": [],
+        "fold_metrics.csv": [],
+        "model_settings.csv": [],
+        "training_history.csv": [],
+        "normalization_settings.csv": [],
+        "inner_validation.csv": [],
+    }
+
+    fold_pairs = sorted(
+        folds.groupby(["repeat", "outer_fold"]).groups
     )
 
-    assert list(pred_df.columns) == MODEL_PREDICTION_COLUMNS
-    assert len(pred_df) == len(y) * 3
+    assert len(fold_pairs) == 15
 
-    assert not pred_df.duplicated(
+    for repeat, outer_fold in fold_pairs:
+
+        checkpoint = None
+
+        if persistent:
+            checkpoint = load_fold_checkpoint(
+                output_path,
+                repeat,
+                outer_fold,
+            )
+
+        if checkpoint is not None:
+
+            print(
+                f"Repeat {repeat}, Outer {outer_fold}: "
+                "checkpoint loaded",
+                flush=True,
+            )
+
+        else:
+
+            history_records.clear()
+            settings_records.clear()
+            normalization_records.clear()
+            inner_records.clear()
+
+            pred_df, metrics_df = run_grouped_model(
+                folds,
+                targets,
+                fit_fold,
+                model=MODEL_NAME,
+                scenario="A",
+                reader="",
+                target="D_SD",
+                high_quantile=config["high_quantile"],
+                only_folds={(repeat, outer_fold)},
+            )
+
+            settings_df = pd.DataFrame(
+                settings_records
+            )
+
+            metrics_df = metrics_df.merge(
+                settings_df,
+                on=[
+                    "scenario", "reader", "model",
+                    "repeat", "outer_fold", "seed",
+                    "target",
+                ],
+                validate="one_to_one",
+            )
+
+            checkpoint = {
+                "predictions.csv.gz": pred_df,
+                "fold_metrics.csv": metrics_df,
+                "model_settings.csv": settings_df,
+                "training_history.csv": pd.DataFrame(
+                    history_records
+                ),
+                "normalization_settings.csv": pd.DataFrame(
+                    normalization_records
+                ),
+                "inner_validation.csv": pd.DataFrame(
+                    inner_records
+                ),
+            }
+
+            if persistent:
+
+                save_fold_checkpoint(
+                    output_path,
+                    repeat,
+                    outer_fold,
+                    checkpoint,
+                )
+
+                print(
+                    f"Repeat {repeat}, Outer {outer_fold}: "
+                    "checkpoint saved",
+                    flush=True,
+                )
+
+        if set(checkpoint) != set(all_tables):
+            raise ValueError(
+                "Checkpoint table schema mismatch"
+            )
+
+        expected = folds.loc[
+            folds["repeat"].eq(repeat)
+            & folds["outer_fold"].eq(outer_fold)
+            & folds["outer_role"].eq("test"),
+            "sequence_id",
+        ]
+
+        predictions = checkpoint["predictions.csv.gz"]
+
+        assert list(predictions.columns) == MODEL_PREDICTION_COLUMNS
+        assert predictions["sequence_id"].is_unique
+        assert set(predictions["sequence_id"]) == set(expected)
+
+        assert len(checkpoint["fold_metrics.csv"]) == 1
+        assert len(checkpoint["model_settings.csv"]) == 1
+        assert len(checkpoint["inner_validation.csv"]) == 3
+        assert len(checkpoint["normalization_settings.csv"]) == 4
+
+        for name, table in checkpoint.items():
+
+            assert not table.empty
+            assert table["repeat"].eq(repeat).all()
+            assert table["outer_fold"].eq(outer_fold).all()
+
+            all_tables[name].append(table)
+
+        if persistent:
+
+            manifest["completed_folds"] = len(
+                all_tables["fold_metrics.csv"]
+            )
+
+            atomic_write_json(
+                output_path / "run.json",
+                manifest,
+            )
+
+    combined = {
+        name: pd.concat(tables, ignore_index=True)
+        for name, tables in all_tables.items()
+    }
+
+    results = {
+        "predictions": combined["predictions.csv.gz"],
+        "metrics": combined["fold_metrics.csv"],
+        "settings": combined["model_settings.csv"],
+        "history": combined["training_history.csv"],
+        "normalization": combined["normalization_settings.csv"],
+        "inner_validation": combined["inner_validation.csv"],
+    }
+
+    assert len(results["predictions"]) == len(y) * 3
+    assert len(results["metrics"]) == 15
+    assert len(results["inner_validation"]) == 45
+    assert len(results["normalization"]) == 60
+
+    assert not results["predictions"].duplicated(
         ["sequence_id", "repeat"]
     ).any()
 
-    assert len(metrics_df) == 15
-    assert len(inner_records) == 45
+    if persistent:
 
-    settings_df = pd.DataFrame(settings_records)
+        for name, table in combined.items():
 
-    metrics_df = metrics_df.merge(
-        settings_df,
-        on=[
-            "scenario", "reader", "model",
-            "repeat", "outer_fold", "seed", "target",
-        ],
-        validate="one_to_one",
-    )
+            atomic_write_csv(
+                output_path / name,
+                table,
+            )
+
+        summary = results["metrics"][
+            ["mae", "rmse", "spearman", "pr_auc_ap"]
+        ].agg(["mean", "std", "count"])
+
+        atomic_write_csv(
+            output_path / "model_summary.csv",
+            summary.rename_axis("statistic").reset_index(),
+        )
+
+        manifest["status"] = "completed"
+        manifest["completed_at"] = utc_now()
+        manifest["completed_folds"] = 15
+        manifest["prediction_rows"] = len(
+            results["predictions"]
+        )
+
+        manifest["fit_predict_seconds"] = float(
+            results["metrics"]["fit_predict_seconds"].sum()
+        )
+
+        atomic_write_json(
+            output_path / "run.json",
+            manifest,
+        )
+
+        print(summary)
+        print("Saved:", output_path)
 
     if synthetic_inputs is not None:
 
         print("CNN SYNTHETIC INTEGRATION: PASS")
-
-        return {
-            "predictions": pred_df,
-            "metrics": metrics_df,
-            "settings": settings_df,
-            "history": pd.DataFrame(history_records),
-            "normalization": pd.DataFrame(
-                normalization_records
-            ),
-            "inner_validation": pd.DataFrame(
-                inner_records
-            ),
-        }
-
-    save_cnn_results(
-        {
-            "predictions": pred_df,
-            "metrics": metrics_df,
-            "settings": settings_df,
-            "history": pd.DataFrame(history_records),
-            "normalization": pd.DataFrame(
-                normalization_records
-            ),
-            "inner_validation": pd.DataFrame(
-                inner_records
-            ),
-        },
-        OUTPUT_PATH,
-    )
+        return results
 
     print("CNN NESTED CV: COMPLETE")
 
@@ -1005,7 +1265,21 @@ def main():
         default="cpu",
     )
 
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=None,
+    )
+
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+    )
+
     args = parser.parse_args()
+
+    if args.resume and not args.full:
+        parser.error("--resume requires --full")
 
     if args.full and args.epochs is None:
         parser.error(
@@ -1033,10 +1307,19 @@ def main():
 
     elif args.full:
 
+        extra = {}
+
+        if args.output is not None:
+            extra["output_path"] = args.output
+
+        if args.resume:
+            extra["resume"] = True
+
         run_nested_cv(
             args.epochs,
             args.threads,
             args.device,
+            **extra,
         )
 
 
