@@ -244,6 +244,10 @@ def run_nested_cv(
     X, y, folds, threads, grid,
     output_path=None,
     resume=False,
+    *,
+    scenario="A",
+    reader="",
+    target="D_SD",
 ):
 
     if __package__:
@@ -271,8 +275,38 @@ def run_nested_cv(
         )
         from split_data import DEFAULT_PATH
 
+    if scenario == "A":
+        if reader != "" or target != "D_SD":
+            raise ValueError("Invalid Scenario A configuration")
+
+        if X.shape[1] != 90:
+            raise ValueError("Scenario A requires 90 features")
+
+    elif scenario == "B":
+        if reader not in ("doctor1", "doctor2", "doctor3"):
+            raise ValueError("Invalid Scenario B reader")
+
+        if target != f"D_B_{reader}":
+            raise ValueError("Scenario B target mismatch")
+
+        if X.shape[1] != 91:
+            raise ValueError("Scenario B requires 91 features")
+
+        if "known_reader_score" not in X.columns:
+            raise ValueError("Missing known reader score")
+
+        if y.name != target:
+            raise ValueError("Scenario B target name mismatch")
+
+    else:
+        raise ValueError(f"Invalid scenario: {scenario}")
+
     if output_path is None:
-        output_path = OUTPUT_PATH
+        output_path = (
+            OUTPUT_PATH
+            if scenario == "A"
+            else OUTPUT_PATH.parent / f"random_forest_B_{reader}"
+        )
 
     output_path = Path(output_path)
 
@@ -300,6 +334,9 @@ def run_nested_cv(
     manifest = build_manifest(
         root=ROOT,
         model=MODEL_NAME,
+        scenario=scenario,
+        reader=reader,
+        target=target,
         settings={
             "threads": threads,
             "device": "cpu",
@@ -341,13 +378,13 @@ def run_nested_cv(
         .copy()
     )
 
-    targets["D_SD"] = targets["sequence_id"].map(y)
+    targets[target] = targets["sequence_id"].map(y)
 
     def fit_fold(fold):
 
         metadata = {
-            "scenario": "A",
-            "reader": "",
+            "scenario": scenario,
+            "reader": reader,
             "model": MODEL_NAME,
             "repeat": fold.repeat,
             "outer_fold": fold.outer_fold,
@@ -402,7 +439,7 @@ def run_nested_cv(
 
         settings_records.append({
             **metadata,
-            "target": "D_SD",
+            "target": target,
             "trees": params["n_estimators"],
             "inner_mae": inner_mae,
             "settings": json.dumps(params),
@@ -478,9 +515,9 @@ def run_nested_cv(
                 targets,
                 fit_fold,
                 model=MODEL_NAME,
-                scenario="A",
-                reader="",
-                target="D_SD",
+                scenario=scenario,
+                reader=reader,
+                target=target,
                 high_quantile=config["high_quantile"],
                 only_folds={(repeat, outer_fold)},
             )
@@ -547,6 +584,19 @@ def run_nested_cv(
             assert not table.empty
             assert table["repeat"].eq(repeat).all()
             assert table["outer_fold"].eq(outer_fold).all()
+
+            if not table["scenario"].eq(scenario).all():
+                raise ValueError("Checkpoint scenario mismatch")
+
+            if not table["reader"].fillna("").eq(reader).all():
+                raise ValueError("Checkpoint reader mismatch")
+
+            if not table["model"].eq(MODEL_NAME).all():
+                raise ValueError("Checkpoint model mismatch")
+
+            if "target" in table.columns:
+                if not table["target"].eq(target).all():
+                    raise ValueError("Checkpoint target mismatch")
 
             all_tables[name].append(table)
 
@@ -615,6 +665,18 @@ def main():
     parser = argparse.ArgumentParser()
 
     parser.add_argument(
+        "--scenario",
+        choices=("A", "B"),
+        default="A",
+    )
+
+    parser.add_argument(
+        "--reader",
+        choices=("doctor1", "doctor2", "doctor3"),
+        default=None,
+    )
+
+    parser.add_argument(
         "--threads",
         type=int,
         default=4,
@@ -642,7 +704,7 @@ def main():
     parser.add_argument(
         "--output",
         type=Path,
-        default=OUTPUT_PATH,
+        default=None,
     )
 
     parser.add_argument(
@@ -659,9 +721,49 @@ def main():
     if args.threads < 1:
         parser.error("--threads must be positive")
 
+    if args.scenario == "A" and args.reader is not None:
+        parser.error("--reader is only valid for Scenario B")
+
+    if args.scenario == "B" and args.reader is None:
+        parser.error("Scenario B requires --reader")
+
+    scenario = args.scenario
+    reader = args.reader or ""
+    target = (
+        "D_SD"
+        if scenario == "A"
+        else f"D_B_{reader}"
+    )
+
     verify_input_hashes()
 
-    X, y, folds = load_modeling_inputs()
+    if scenario == "A":
+        X, y, folds = load_modeling_inputs()
+
+    else:
+        if not __package__:
+            import sys
+            sys.path.insert(0, str(ROOT))
+
+        from src.prepare_scenario_b_dataset import (
+            load_scenario_b_inputs,
+        )
+
+        X, y, folds = load_scenario_b_inputs(reader)
+
+    output_path = args.output
+
+    if output_path is None:
+        output_path = (
+            OUTPUT_PATH
+            if scenario == "A"
+            else OUTPUT_PATH.parent / f"random_forest_B_{reader}"
+        )
+
+    print("Scenario:", scenario)
+    print("Reader:", reader or "(none)")
+    print("Target:", target)
+    print("Output:", output_path)
 
     if args.check_only:
 
@@ -692,8 +794,11 @@ def main():
             folds,
             args.threads,
             parameter_grid(),
-            output_path=args.output,
+            output_path=output_path,
             resume=args.resume,
+            scenario=scenario,
+            reader=reader,
+            target=target,
         )
 
 

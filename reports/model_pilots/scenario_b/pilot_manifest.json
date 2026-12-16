@@ -1,0 +1,48 @@
+{
+  "scenario": "B",
+  "experiment_type": "pilot",
+  "pilot_count": 9,
+  "readers": [
+    "doctor1",
+    "doctor2",
+    "doctor3"
+  ],
+  "repeat": 1,
+  "outer_fold": 1,
+  "inner_fold": 1,
+  "seed": 42,
+  "outer_test_used": false,
+  "cnn_maximum_epochs": 5,
+  "cnn_full_epoch_approval": "pending",
+  "cpu_mps_numerical_equivalence": "not_established",
+  "base_git_commit": "1c84dcda5e3f9c9c1bb6b47620836024fd813690",
+  "source_worktree_modified": true,
+  "independent_validation": {
+    "signal_normalization_checks": 24,
+    "reader_normalization_checks": 12,
+    "segment_leakage": 0,
+    "source_group_leakage": 0,
+    "cpu_mps_normalization_identity": true,
+    "rf_known_reader_retained": true
+  },
+  "source_hashes_at_archival": {
+    "src/cnn.py": "2c16339dc9d7f42f50fe698c172a2d2950c19c9f1a5e53dc6c60a2e5a08f30b3",
+    "src/cnn_data.py": "607663c324fce480fefd85a548367be3491c0b428e306085309cb1e52faffd8c",
+    "src/random_forest.py": "4456ed69281f6baf1c6d167bdf524aba855c2b167682fa6d14e47b1668fd6406",
+    "src/experiment_utils.py": "e92c1e9042a68ad59a411935b957d64b53321146b9f336dd96a7a740f94294be",
+    "src/prepare_scenario_b_dataset.py": "303aa9c076c4a8c8483b656f8bc1f1ab5ec62975898e74a0be76397c18739bf1"
+  },
+  "artifacts": {
+    "cnn_cpu_doctor1.log": "cb2e739eae624e5f85be65dcb2fd2ea8969e805f46ca31069e81ddeeda1e40e9",
+    "cnn_cpu_doctor2.log": "01a27f7a472452997e2d0ac3f13be4336c050c751ed2b9544466ecc596b4db57",
+    "cnn_cpu_doctor3.log": "6d4f3ff0d5b2a61858a3aaa4d33eb48883fb65196d1e206c926354f3ee770598",
+    "cnn_mps_doctor1.log": "6ed996738fbf97d9047b69879e8b6e2e6c06db0ecac4f207ba083e43a00906ff",
+    "cnn_mps_doctor2.log": "e0fdae908d978692f1cd58c4170103ef9e24ab20ca2591db5cecfc18c1b63a49",
+    "cnn_mps_doctor3.log": "a0e21111117e7ca0b3dabd90165ff0620f7eb665ce05740044df8e169ddee6c5",
+    "cpu_mps_comparison.csv": "eeaec0427388672134e5287bb4315838a8a382747ada6f16757230de954772d6",
+    "pilot_metrics.csv": "ab5408c49cde8194787e287f5b43faad2a9f2876793a0106d4de69e314a3740f",
+    "rf_doctor1.log": "2867808c04f242456ea5702ab174ca824fc9d5819ffbf463648cc35c2b6ee976",
+    "rf_doctor2.log": "aefe7dfd01ad6f731a95dc5d135a958f86edd50ae65b3f9f90a15f327d6ee5d6",
+    "rf_doctor3.log": "6643161c22f2fe081f79ed7f6f0dc928ea42baaa3a2e5cf2a30dc95cd87ca29c"
+  }
+}

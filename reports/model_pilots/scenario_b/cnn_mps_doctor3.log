@@ -1,0 +1,41 @@
+
+--- INPUT CHECKSUM VALIDATION ---
+workbook: PASS
+folds: PASS (line-ending equivalent)
+targets: PASS (line-ending equivalent)
+features: PASS
+config: PASS
+
+--- CNN MPS PILOT ---
+Scenario: B
+Reader: doctor3
+Target: D_B_doctor3
+Device: mps
+Threads: 4
+Training samples: 1894
+Validation samples: 852
+Training shape: (1894, 3, 1024)
+Validation shape: (852, 3, 1024)
+Maximum epochs: 5
+Batch size: 32
+Normalization: {'fhr_mean': 139.1383819580078, 'fhr_std': 14.185341835021973, 'ua_mean': 24.11219024658203, 'ua_std': 16.21596336364746, 'afm_representation': 'availability_mask', 'missing_fill_after_normalization': 0.0}
+Reader normalization: {'known_reader_score_mean': 85.95047518479409, 'known_reader_score_std': 6.849821160628528, 'known_reader_score_normalization': 'train_only_zscore'}
+Epoch 001 | Loss=14.4000 | Val MAE=11.4512 | Seconds=2.09
+Epoch 002 | Loss=7.0733 | Val MAE=4.0889 | Seconds=1.41
+Epoch 003 | Loss=2.8716 | Val MAE=4.0732 | Seconds=1.55
+Epoch 004 | Loss=2.5356 | Val MAE=2.9901 | Seconds=1.48
+Epoch 005 | Loss=2.4676 | Val MAE=2.6579 | Seconds=1.58
+
+--- CNN PILOT RESULTS ---
+Best epoch: 5
+Best validation MAE: 2.6578848361968994
+Epochs completed: 5
+Fit seconds: 8.7128
+Mean epoch seconds: 1.6234
+Predict seconds: 0.3397
+mae: 2.657885
+rmse: 3.618989
+spearman: 0.770648
+pr_auc_ap: 0.842025
+Outer test used: NO
+CNN MPS PILOT: COMPLETE
