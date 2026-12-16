@@ -1,0 +1,51 @@
+{
+  "status": "complete",
+  "base_commit": "1c84dcda5e3f9c9c1bb6b47620836024fd813690",
+  "scenario": "B",
+  "readers": [
+    "doctor1",
+    "doctor2",
+    "doctor3"
+  ],
+  "n_outer_folds": 15,
+  "n_predictions": 99927,
+  "n_fold_metrics": 135,
+  "n_inner_search": 2160,
+  "alpha_grid": [
+    0.01,
+    0.1,
+    1.0,
+    10.0
+  ],
+  "serialized_predictions_validated": true,
+  "integration_handoff": "B-doctor1/2/3/predictions.csv.gz; official Mine submission",
+  "threshold": "reader-specific training D_B quantile .8; ties positive",
+  "s5": "mean absolute deviation of two predicted scores from known reader",
+  "bootstrap": "2000 common source-group draws, seed 42; reader means within fold and draw",
+  "input_hashes": {
+    "workbook": "490ae0246f40ffb023672484964f396f0377490234feda7edee77ce1e0531837",
+    "folds": "297677df6dfb25593a4252162e9f742dd8e206e8ffa123a2b73d2a2bed942f23",
+    "targets": "02db44cab8513caad4dd817c3fa53aaaf1139f756e119b6a810af0003376a64d",
+    "features": "db0b35e7655da4da890399dc1233c86249b45530be64edd8bd9bd8c64a7c166c",
+    "config": "fde27dceaa6678817d9fe4eba2a02fa4edcdeff6d14a9f0b5a9aaf9e17d27bbe"
+  },
+  "checksum_modes": {
+    "workbook": "exact",
+    "folds": "exact",
+    "targets": "exact",
+    "features": "line-ending-only: LF",
+    "config": "line-ending-only: LF"
+  },
+  "implementation_sha256": {
+    "mine_scenario_b.py": "0ec44cb03f817289890b0dbe7c3fa906ebc89c067fa843f1f261bd2630e747f4",
+    "mine_linear_models.py": "3c7c24c74f1f941323ea2e07f94b06cbbd3b54eb57bc9fd8b57b3687f40e0d60",
+    "stage7_table.py": "f4b6db0a743db1437d5e73485aa631e1ed01967ca9afb7ca47e1535dda32d2b6",
+    "stage7_xgb.py": "4df5299ebcd7e373f738fd39cb4d362c77e6e379467316ac5d20968708b65908",
+    "evaluation_metrics.py": "b06a387a723ea4ac8c7fc7002d711454ad1c02eb9bea4b3c284f73e94dbefa9c"
+  },
+  "python": "3.12.10",
+  "numpy": "2.2.6",
+  "pandas": "2.2.3",
+  "scipy": "1.15.3",
+  "sklearn": "1.6.1"
+}
