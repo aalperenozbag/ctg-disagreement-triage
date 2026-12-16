@@ -1,0 +1,2 @@
+scenario,reader,model,repeat,outer_fold,seed,target,trees,inner_mae,settings,selected_features,adapter_seconds
+A,,RF,3,1,44,D_SD,500,0.6326929215621289,"{""n_estimators"": 500, ""max_depth"": null, ""min_samples_leaf"": 1}",86,156.89088183399872

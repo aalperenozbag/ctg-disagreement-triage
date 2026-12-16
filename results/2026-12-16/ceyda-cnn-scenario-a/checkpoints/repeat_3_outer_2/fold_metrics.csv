@@ -1,0 +1,2 @@
+scenario,reader,repeat,outer_fold,model,target,seed,cutoff,train_size,test_size,fit_predict_seconds,mae,rmse,spearman,pr_auc_ap,selected_epochs,inner_best_epochs,inner_mae,max_epochs,patience,batch_size,learning_rate,dropout,crop_length,device,threads,adapter_seconds
+A,,3,2,CNN,D_SD,44,14.80306217908901,2905,796,242.1543154999963,1.4304716341478527,1.9875800527778051,0.8514274494349244,0.7787436912055655,44,"[49, 28, 44]",1.3968703746795654,100,15,32,0.001,0.3,900,mps,4,242.15318945798208
