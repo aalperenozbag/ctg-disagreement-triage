@@ -1,0 +1,38 @@
+{
+  "status": "scenario_A_full_cv_validated",
+  "source_feature_commit": "7b96e7fe94c06cf7bae9b2e60512912094ca37d5",
+  "m2_manifest_sha256": "f7276362b374b15d8b24db479c5ece8c1f500718fc6518bb2325442799ca7398",
+  "m2_input_verification": {
+    "workbook": "exact",
+    "folds": "exact",
+    "targets": "exact",
+    "features": "line-ending-only: LF",
+    "config": "line-ending-only: LF"
+  },
+  "n_predictions": 33309,
+  "n_model_folds": 45,
+  "n_inner_search_rows": 900,
+  "n_features": 90,
+  "bootstrap": "2000 percentile draws, seed 42, fixed predictions, source groups jointly across repeats, equal fold means",
+  "budget_policy": "integer percent; floor(N*p/100), minimum one; descending score, ascending numeric sequence_id; no positives -> recall NaN, precision 0",
+  "decision_basis": "Team continuation of Scenario A; no instructor approval recorded",
+  "hashes": {
+    "predictions.csv.gz": "df2bff88485d0e326f94f54a01daed771deb28f755b89468998f97a9de737668",
+    "fold_metrics.csv": "2ad780b2ca90cc5a010a4da8bd91553dccb83483c73db8d86f013653aaf0e048",
+    "inner_search.csv": "32b980e1a2d4473b719ffb4b29d387c9c6a1bb2dac4e057a19bd007c27750276",
+    "model_summary.csv": "b388f5eae622c96b4be065174ce2d329346bfeee5a5dadb223115b34aeeff8c8",
+    "run.json": "bd9c601014d00e99724102489c86a8660cc183a961600aaf2de57347ab659c01",
+    "model_confidence_intervals.csv": "678163efc9d1517f499272f38f7e47fd0e2402f7ff540c1ed1c0b52f96754b21"
+  },
+  "implementation_sha256": {
+    "mine_model_evaluation.py": "b1af7ed7515a86205eaa89ee9611bf491660cec12fb6efd93d642dbe7ea2b05e",
+    "budget_metrics.py": "76a7dd0b07ef6974bef45d95178142fbaddc1f08ffda4f90e595a0a7c2d1bd35",
+    "group_bootstrap.py": "9a3902bc9f9f6101a5bc495fd970892e9fa231d012d92abbda19d83552e5eede",
+    "evaluation_metrics.py": "b06a387a723ea4ac8c7fc7002d711454ad1c02eb9bea4b3c284f73e94dbefa9c"
+  },
+  "python": "3.12.10",
+  "numpy": "2.2.6",
+  "pandas": "2.2.3",
+  "scipy": "1.15.3",
+  "sklearn": "1.6.1"
+}
