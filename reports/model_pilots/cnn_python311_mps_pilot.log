@@ -1,0 +1,55 @@
+
+--- INPUT CHECKSUM VALIDATION ---
+workbook: PASS
+folds: PASS (line-ending equivalent)
+targets: PASS (line-ending equivalent)
+features: PASS
+config: PASS
+
+--- CNN MPS PILOT ---
+Device: mps
+Threads: 4
+Training samples: 1894
+Validation samples: 852
+Training shape: (1894, 3, 1024)
+Validation shape: (852, 3, 1024)
+Maximum epochs: 5
+Batch size: 32
+Normalization: {'fhr_mean': 139.1383819580078, 'fhr_std': 14.185341835021973, 'ua_mean': 24.11219024658203, 'ua_std': 16.21596336364746, 'afm_representation': 'availability_mask', 'missing_fill_after_normalization': 0.0}
+Epoch 001 | Loss=8.3377 | Val MAE=5.6701 | Seconds=10.93
+Epoch 002 | Loss=2.7278 | Val MAE=2.2015 | Seconds=1.20
+Epoch 003 | Loss=1.6635 | Val MAE=2.3020 | Seconds=1.13
+Epoch 004 | Loss=1.5703 | Val MAE=2.1467 | Seconds=1.22
+Epoch 005 | Loss=1.5304 | Val MAE=2.0958 | Seconds=1.26
+
+--- CNN PILOT RESULTS ---
+Best epoch: 5
+Best validation MAE: 2.0957717895507812
+Epochs completed: 5
+Fit seconds: 16.9054
+Mean epoch seconds: 3.1486
+Predict seconds: 0.165
+mae: 2.095772
+rmse: 2.924161
+spearman: 0.768848
+pr_auc_ap: 0.780486
+Outer test used: NO
+CNN MPS PILOT: COMPLETE
+       22.05 real         6.65 user         1.45 sys
+           765296640  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               87676  page reclaims
+                4496  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                2945  voluntary context switches
+               33065  involuntary context switches
+         39251300135  instructions retired
+         15789816741  cycles elapsed
+           888882448  peak memory footprint
