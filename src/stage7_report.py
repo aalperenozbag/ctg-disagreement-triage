@@ -15,6 +15,11 @@ from .stage7_xgb import (FOLD, OUT, ROOT, SCORES, TARGETS_PATH, load_modeling_in
 LINEAR = ["Ridge", "Ridge_Raters", "Logistic"]
 BASELINES = ["K0", "K1", "K2", "K3", "M1"]
 REPORT = OUT.with_name("alperen-stage7-report")
+TEAM_A = {
+    "ceyda-rf-scenario-a": ["RF"],
+    "ceyda-cnn-scenario-a": ["CNN"],
+    "mine-linear-models": LINEAR,
+}
 
 
 def validate_settings(settings, expected, config):
@@ -49,6 +54,35 @@ def read_models(files, reader, expected):
     return tables
 
 
+def team_a(expected):
+    """Require the three tracked submissions. Never substitute local checks."""
+    models = {}
+    for folder, names in TEAM_A.items():
+        supplied = read_models([OUT.parent / folder / "predictions.csv.gz"], "", expected)
+        if set(supplied) != set(names):
+            raise ValueError(f"Wrong model set in {folder}")
+        models.update(supplied)
+    for name, p in models.items():
+        np.testing.assert_allclose(p.y_pred, p.y_score)
+        if name == "Ridge_Raters":
+            np.testing.assert_allclose(p.S5, p.y_pred)
+    return models
+
+
+def check_team_metrics(name, scores, pred):
+    folder = next(folder for folder, names in TEAM_A.items() if name in names)
+    submitted = pd.read_csv(OUT.parent / folder / "fold_metrics.csv")
+    saved = submitted.loc[submitted.model == name].set_index(FOLD).sort_index()
+    actual = scores.set_index(FOLD).sort_index()
+    if not actual.index.equals(saved.index):
+        raise ValueError(f"Fold mismatch for {name}")
+    for metric in ["mae", "rmse", "spearman", "pr_auc_ap"]:
+        np.testing.assert_allclose(actual[metric], saved[metric], atol=1e-6)
+    if name == "Logistic":
+        brier = (pred.probability - pred.D_high).pow(2)
+        np.testing.assert_allclose(brier.groupby([pred[k] for k in FOLD]).mean(), saved.brier)
+
+
 def collect(run, team, reader, expected):
     label = "B-" + reader if reader else "A"
     inputs = [run / label / "predictions.csv.gz"]
@@ -56,6 +90,10 @@ def collect(run, team, reader, expected):
         inputs.append(ROOT / "results/stage-6-full-grid/predictions.csv.gz")
     models = read_models(inputs, reader, expected)
     sources = {m: "stage7" if m == "XGBoost" else "full_grid" for m in models}
+    if not reader:
+        delivered = team_a(expected)
+        models.update(delivered)
+        sources.update(dict.fromkeys(delivered, "team"))
     if team:
         supplied = read_models(sorted((team / label).glob("*.csv.gz")), reader, expected)
         if set(supplied) - set(LINEAR + ["RF", "CNN"]):
@@ -63,7 +101,7 @@ def collect(run, team, reader, expected):
         models.update(supplied)
         sources.update(dict.fromkeys(supplied, "team"))
     local = (CHECK / label if reader else CHECK) / "predictions.csv.gz"
-    if local.exists() and not set(LINEAR) <= set(models):
+    if reader and local.exists() and not set(LINEAR) <= set(models):
         for m, p in read_models([local], reader, expected).items():
             if m not in models:
                 models[m], sources[m] = p, "integration_check"
@@ -75,7 +113,7 @@ def collect(run, team, reader, expected):
     return models, sources, coverage
 
 
-def render_table(output):
+def render_table(output, turn3=False):
     lines = [
         "# Table 2. Outer-test model comparison",
         "",
@@ -87,10 +125,12 @@ def render_table(output):
         "of the direct XGBoost family. The two-thread Stage 7 run supplies S4. "
         "Logistic predicts a binary event. A dash marks an inapplicable or undefined metric.",
         "",
-        "Rows marked integration_check are independent verification runs. "
+        "Scenario A includes the submitted RF, CNN and linear predictions. "
+        "B rows marked integration_check are independent verification runs. "
         "See [coverage](coverage.csv) for outstanding team deliveries.",
     ]
-    for label in ["A", "B-reader-mean", *["B-" + reader for reader in SCORES]]:
+    labels = ["A"] if turn3 else ["A", "B-reader-mean", *["B-" + reader for reader in SCORES]]
+    for label in labels:
         file = output / ("B-reader-mean.csv" if label == "B-reader-mean" else label + "/table2.csv")
         lines.extend(["", "## " + label, "", "| Model | Source | MAE | RMSE | Spearman | AP |",
                       "| --- | --- | ---: | ---: | ---: | ---: |"])
@@ -106,7 +146,7 @@ def render_table(output):
     (output / "table2.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def build(run, output, team=None):
+def build(run, output, team=None, turn3=False):
     manifest = json.loads((run / "run.json").read_text())
     if manifest["pilot"] or not manifest["complete"]:
         raise ValueError("Use a complete full run")
@@ -115,7 +155,7 @@ def build(run, output, team=None):
     targets = pd.read_csv(TARGETS_PATH)
     output.mkdir(parents=True, exist_ok=False)
     coverage, pooled = [], {}
-    for reader in ["", *SCORES]:
+    for reader in ([""] if turn3 else ["", *SCORES]):
         label = "B-" + reader if reader else "A"
         path = output / label
         path.mkdir()
@@ -143,11 +183,14 @@ def build(run, output, team=None):
             probabilities = models["Logistic"][MATCH + ["scenario", "reader", "D_high", "probability"]]
             probabilities.assign(source=sources["Logistic"]).to_csv(
                 path / "probability.csv.gz", index=False, compression={"method": "gzip", "mtime": 0})
-        explain(direct, test, run / label, path, label)
+        if not turn3:
+            explain(direct, test, run / label, path, label)
         table, all_scores = [], []
         for name, pred in models.items():
             print(label, name, sources[name], flush=True)
             scores, boot = summarize(pred)
+            if not reader and name in LINEAR + ["RF", "CNN"] and team is None:
+                check_team_metrics(name, scores, pred)
             if name == "XGBoost":
                 matched = scores.merge(settings, on=FOLD, suffixes=("", "_saved"), validate="1:1")
                 for metric in ["mae", "rmse", "spearman", "pr_auc_ap"]:
@@ -158,6 +201,10 @@ def build(run, output, team=None):
                 pooled.setdefault(name, []).append((scores, boot, sources[name]))
         pd.DataFrame(table).to_csv(path / "table2.csv", index=False)
         pd.concat(all_scores).to_csv(path / "validated_metrics.csv", index=False)
+    pd.DataFrame(coverage).to_csv(output / "coverage.csv", index=False)
+    if turn3:
+        render_table(output, turn3=True)
+        return
     means = []
     for name, parts in pooled.items():
         if len(parts) == 3 and len({x[2] for x in parts}) == 1:
@@ -165,7 +212,6 @@ def build(run, output, team=None):
             boot = np.mean([x[1] for x in parts], axis=0)
             means.append(dict(model=name, source=parts[0][2], readers=3, **intervals(scores, boot)))
     pd.DataFrame(means).to_csv(output / "B-reader-mean.csv", index=False)
-    pd.DataFrame(coverage).to_csv(output / "coverage.csv", index=False)
     render_table(output)
 
 
@@ -174,5 +220,8 @@ if __name__ == "__main__":
     parser.add_argument("--run", type=Path, default=OUT)
     parser.add_argument("--output", type=Path, default=REPORT)
     parser.add_argument("--team", type=Path, help="Optional rotation folders with team prediction CSV.gz files")
+    parser.add_argument("--turn3", action="store_true", help="Verify tracked A submissions without local models")
     args = parser.parse_args()
-    build(args.run, args.output, args.team)
+    if args.turn3 and args.team:
+        parser.error("--turn3 uses the tracked team files")
+    build(args.run, args.output, args.team, args.turn3)

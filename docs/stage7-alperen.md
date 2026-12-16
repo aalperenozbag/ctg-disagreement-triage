@@ -11,6 +11,10 @@ Alperen reported supervisor approval on 16 December for A as the primary scenari
 
 ## Reproduce the handoff
 
+For the completed Turn 3 table, run `python -m src.stage7_report --turn3 --output .venv/turn3-review` in the project environment with a fresh destination. This reads the tracked Scenario A predictions under `results/2026-12-16/` from `ceyda-rf-scenario-a`, `ceyda-cnn-scenario-a` and `mine-linear-models`. It verifies the submitted fold metrics, rebuilds the A comparison, S5, probabilities and calibration, and needs no local model checkpoints. The [shared table](../results/2026-12-16/alperen-stage7-report/table2.md) also contains separate provisional B sections.
+
+Turn 5 coordination remains open. S0 uses the predeclared ceiling rule, while `src/budget_metrics.py` uses floor with a minimum of one. At 10% of 955 segments these select 96 and 95 respectively. Agree on one rule and regenerate the affected selections before comparing strategies. This does not affect the Turn 3 comparison.
+
 Use the project Python 3.11 environment from the repository root. The commands below assume fresh output directories. The default full run uses four concurrent rotations, two XGBoost threads per fit and the existing grouped splits. Use the same thread count when reproducing results.
 
 ```powershell
@@ -30,7 +34,7 @@ The common runner accepts the named reader, D_B target and grouped split metadat
 
 The report accepts `--team DIR --output NEW_DIR`. Put complete predictions.csv.gz files under DIR/A, DIR/B-doctor1, DIR/B-doctor2, DIR/B-doctor3 with distinct filenames per submission. Each file must contain one rotation, the shared schema and one or more of RF, CNN, Ridge, Ridge_Raters and Logistic. Logistic uses D_high as target and y_true, with positive-class probability in probability and y_score. Ridge_Raters supplies predicted_doctor1 through predicted_doctor3 in A, or the two unknown heads in B. Each delivered model must cover all 11,103 held-out rows exactly once and match reader-specific labels, keys and seeds. Run the report into a fresh directory when any team delivery arrives.
 
-Integration checks reuse Mine's A implementation and its fold-local linear functions for the supplemental B checks. They do not constitute a submission by Mine. Team files take precedence. Missing models and independent checks are identified in coverage.csv. No RF or CNN predictions are imputed.
+Scenario A uses the three tracked submissions by default. Supplemental B integration checks use Mine's fold-local linear functions and remain provisional. Team files take precedence. Missing models and independent checks are identified in coverage.csv. No RF or CNN predictions are imputed.
 
 ## Reading the files
 
