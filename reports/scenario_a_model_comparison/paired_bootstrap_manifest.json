@@ -1,0 +1,95 @@
+{
+  "scenario": "A",
+  "analysis": "paired_source_group_bootstrap",
+  "models": [
+    "CNN",
+    "Logistic",
+    "RF",
+    "Ridge",
+    "Ridge_Raters",
+    "XGBoost"
+  ],
+  "model_pairs": [
+    [
+      "RF",
+      "CNN"
+    ],
+    [
+      "RF",
+      "Ridge"
+    ],
+    [
+      "RF",
+      "Ridge_Raters"
+    ],
+    [
+      "RF",
+      "Logistic"
+    ],
+    [
+      "RF",
+      "XGBoost"
+    ],
+    [
+      "CNN",
+      "Ridge"
+    ],
+    [
+      "CNN",
+      "Ridge_Raters"
+    ],
+    [
+      "CNN",
+      "Logistic"
+    ],
+    [
+      "CNN",
+      "XGBoost"
+    ]
+  ],
+  "metrics": [
+    "mae",
+    "rmse",
+    "spearman",
+    "pr_auc_ap"
+  ],
+  "n_segments": 3701,
+  "n_source_groups": 1357,
+  "n_outer_folds": 15,
+  "n_predictions_per_model": 11103,
+  "n_bootstrap_draws": 2000,
+  "seed": 42,
+  "confidence_level": 0.95,
+  "interval_method": "percentile",
+  "aggregation": "equal_weight_outer_fold_mean",
+  "resampling_unit": "source_record_group",
+  "paired_draws": true,
+  "fixed_predictions": true,
+  "model_retraining": false,
+  "multiple_comparison_adjustment": false,
+  "logistic_metrics": [
+    "pr_auc_ap"
+  ],
+  "difference_direction": "candidate_minus_baseline",
+  "implementation": "src.stage7_table.summarize",
+  "git_commit": "5e270fff9969d83b61be75e56a0f11faf9f83e7c",
+  "python": "3.11.18",
+  "numpy": "2.2.6",
+  "pandas": "2.2.3",
+  "input_sha256": {
+    "results/2026-12-16/ceyda-rf-scenario-a/predictions.csv.gz": "339211546a6d458df89ca9e4f1ca95794bd9aa80db0390cdfaf10aa5b7656d11",
+    "results/2026-12-16/ceyda-cnn-scenario-a/predictions.csv.gz": "63c6a06e5cc9f9d32cdf5d0e5389529aa031ed5f9c4e1859b77d26f9669e975d",
+    "results/2026-12-16/mine-linear-models/predictions.csv.gz": "df2bff88485d0e326f94f54a01daed771deb28f755b89468998f97a9de737668",
+    "results/2026-12-16/alperen-stage7/A/predictions.csv.gz": "6b2bc4df7f7af98111cfb998fb1642bee158ad40de93c351230bd9a930b1c912"
+  },
+  "implementation_sha256": {
+    "src/analyze_scenario_a_paired_bootstrap.py": "60f944d5106896ce438c33c43055f0849d3fee69f633c96890832225a3f621cf",
+    "src/stage7_table.py": "81c60a53f86afeb30f068aea6b7003b27708f3909c84305aa79a6ca3f0ed2c2d",
+    "src/group_bootstrap.py": "a6066c8449c6d10c0a71d3d63f241634df6eeb73ce6424a4fb91eaeef42d8366",
+    "src/evaluation_metrics.py": "aa19830662afec2d9bbae97db5ab14b2c0dd1610d0908f85fc0fa5bd8f4da1c3"
+  },
+  "output_sha256": {
+    "paired_bootstrap_confidence_intervals.csv": "b3d67149b2ec208e4c488b67b8856c7cf0a998d119a4449b8f3283c5a817885c",
+    "paired_bootstrap_draws.csv.gz": "2721dedd412abbc7cc31ba61b03fd6347d128d4de4d0114739bdf9b4446de94d"
+  }
+}
