@@ -1,0 +1,54 @@
+{
+  "required_intervals_available": true,
+  "statistical_rule_pass": true,
+  "ap_gain_at_least_0_05": true,
+  "supervisor_approval": false,
+  "interpretation": "Statistical continuation criterion met for these predictions.",
+  "status": "full_grid_recorded_pending_review",
+  "feature_commit": "7b96e7fe94c06cf7bae9b2e60512912094ca37d5",
+  "full_grid": true,
+  "n_segments": 3701,
+  "n_groups": 1357,
+  "n_predictions": 55515,
+  "n_outer_folds": 15,
+  "n_features": 90,
+  "cross_group_identical_raw_triplets": 0,
+  "cross_group_identical_feature_vectors": 0,
+  "input_hashes": {
+    "workbook": "490ae0246f40ffb023672484964f396f0377490234feda7edee77ce1e0531837",
+    "folds": "297677df6dfb25593a4252162e9f742dd8e206e8ffa123a2b73d2a2bed942f23",
+    "targets": "02db44cab8513caad4dd817c3fa53aaaf1139f756e119b6a810af0003376a64d",
+    "features": "e6d12a64a08251bdfb5ff8666e331668c68ceda2610f996ad57870aee9f41e88",
+    "config": "fde27dceaa6678817d9fe4eba2a02fa4edcdeff6d14a9f0b5a9aaf9e17d27bbe"
+  },
+  "original_run_hashes": {
+    "workbook": "490ae0246f40ffb023672484964f396f0377490234feda7edee77ce1e0531837",
+    "folds": "297677df6dfb25593a4252162e9f742dd8e206e8ffa123a2b73d2a2bed942f23",
+    "targets": "02db44cab8513caad4dd817c3fa53aaaf1139f756e119b6a810af0003376a64d",
+    "features": "e6d12a64a08251bdfb5ff8666e331668c68ceda2610f996ad57870aee9f41e88",
+    "config": "92bff929406132714ab89b3483a4f86acd7e047955f88a8edb0f15573b1ed7a7"
+  },
+  "hash_verification": {
+    "workbook": "exact",
+    "folds": "exact",
+    "targets": "exact",
+    "features": "exact",
+    "config": "line-ending-only: LF"
+  },
+  "prediction_sha256": "09e1b92ef41601b405399b8fc628f7be1362603a32f55ac2b545d88cf7d2c268",
+  "fold_metrics_sha256": "31400e156a52a319c4b50a7840bde5c92c59d61a1dc7e4ce2e50967bffa08f77",
+  "source_manifest_sha256": "f7276362b374b15d8b24db479c5ece8c1f500718fc6518bb2325442799ca7398",
+  "implementation_sha256": {
+    "mine_feasibility.py": "d4ffda61a66b8298a1ca17f6cbdb54eacac82154c7b361c4e90d9d6ec0b470f6",
+    "group_bootstrap.py": "9a3902bc9f9f6101a5bc495fd970892e9fa231d012d92abbda19d83552e5eede",
+    "evaluation_metrics.py": "b06a387a723ea4ac8c7fc7002d711454ad1c02eb9bea4b3c284f73e94dbefa9c"
+  },
+  "python": "3.12.10",
+  "numpy": "2.2.6",
+  "pandas": "2.2.3",
+  "scipy": "1.15.3",
+  "sklearn": "1.6.1",
+  "bootstrap": "2000 percentile draws, seed 42; paired group counts across repeats, equal outer-fold means; fixed predictions, no refitting",
+  "limitations": "Feature provenance, common environment, full-grid status, Ceyda quality interpretation and supervisor decision remain to be reviewed before M2 closure. Not clinical validation.",
+  "decision_note": "M1 versus K2: MAE difference -1.624520 (95% CI -1.711910 to -1.557133); AP difference 0.751480 (95% CI 0.730897 to 0.764861). Statistical continuation criterion met for these predictions. This result is full_grid_recorded_pending_review; Ceyda\u2019s K1/M1 quality interpretation and supervisor review remain required."
+}
