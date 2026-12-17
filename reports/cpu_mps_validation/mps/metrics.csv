@@ -1,0 +1,2 @@
+device,scenario,repeat,outer_fold,seed,mae,rmse,spearman,pr_auc_ap,selected_epochs,inner_fit_seconds,outer_refit_seconds,training_seconds,predict_seconds,total_seconds
+mps,A,1,1,42,1.4650410834472936,2.032672371017593,0.8319939955797905,0.7804127371334286,44,251.60878587397747,81.59272658400005,333.2015124579775,0.2922182499896735,333.8622258749965

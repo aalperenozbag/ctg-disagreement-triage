@@ -1,0 +1,231 @@
+
+--- INPUT CHECKSUM VALIDATION ---
+workbook: PASS
+folds: PASS (line-ending equivalent)
+targets: PASS (line-ending equivalent)
+features: PASS
+config: PASS
+
+===== CPU INNER FOLD 1/3 =====
+Epoch 001 | Loss=8.3501 | Val MAE=5.8428 | Seconds=11.54
+Epoch 002 | Loss=2.7558 | Val MAE=5.5703 | Seconds=11.51
+Epoch 003 | Loss=1.6460 | Val MAE=2.4285 | Seconds=11.47
+Epoch 004 | Loss=1.5673 | Val MAE=1.8474 | Seconds=11.58
+Epoch 005 | Loss=1.4733 | Val MAE=1.7698 | Seconds=11.69
+Epoch 006 | Loss=1.4694 | Val MAE=1.9942 | Seconds=11.78
+Epoch 007 | Loss=1.4305 | Val MAE=1.9319 | Seconds=11.91
+Epoch 008 | Loss=1.4570 | Val MAE=2.1192 | Seconds=12.03
+Epoch 009 | Loss=1.4084 | Val MAE=1.7872 | Seconds=12.51
+Epoch 010 | Loss=1.4097 | Val MAE=1.6653 | Seconds=11.99
+Epoch 011 | Loss=1.3818 | Val MAE=1.6263 | Seconds=12.04
+Epoch 012 | Loss=1.3818 | Val MAE=1.9250 | Seconds=12.14
+Epoch 013 | Loss=1.3871 | Val MAE=2.2046 | Seconds=12.27
+Epoch 014 | Loss=1.3565 | Val MAE=2.0365 | Seconds=12.24
+Epoch 015 | Loss=1.3522 | Val MAE=1.7236 | Seconds=12.69
+Epoch 016 | Loss=1.3347 | Val MAE=1.6960 | Seconds=12.73
+Epoch 017 | Loss=1.3241 | Val MAE=1.7622 | Seconds=12.87
+Epoch 018 | Loss=1.2902 | Val MAE=2.2494 | Seconds=12.51
+Epoch 019 | Loss=1.3180 | Val MAE=1.6568 | Seconds=12.88
+Epoch 020 | Loss=1.3614 | Val MAE=1.7623 | Seconds=12.84
+Epoch 021 | Loss=1.3003 | Val MAE=1.9357 | Seconds=12.79
+Epoch 022 | Loss=1.2638 | Val MAE=1.7408 | Seconds=13.48
+Epoch 023 | Loss=1.2961 | Val MAE=1.6057 | Seconds=13.00
+Epoch 024 | Loss=1.3212 | Val MAE=1.7451 | Seconds=13.08
+Epoch 025 | Loss=1.3237 | Val MAE=2.0031 | Seconds=12.57
+Epoch 026 | Loss=1.3174 | Val MAE=1.5863 | Seconds=12.63
+Epoch 027 | Loss=1.3082 | Val MAE=1.8983 | Seconds=12.60
+Epoch 028 | Loss=1.2686 | Val MAE=1.5778 | Seconds=12.63
+Epoch 029 | Loss=1.2535 | Val MAE=1.6602 | Seconds=12.59
+Epoch 030 | Loss=1.2730 | Val MAE=1.6363 | Seconds=12.64
+Epoch 031 | Loss=1.2656 | Val MAE=2.5919 | Seconds=12.68
+Epoch 032 | Loss=1.2508 | Val MAE=1.5460 | Seconds=12.65
+Epoch 033 | Loss=1.2907 | Val MAE=1.9602 | Seconds=12.92
+Epoch 034 | Loss=1.2313 | Val MAE=1.6480 | Seconds=12.71
+Epoch 035 | Loss=1.2604 | Val MAE=1.5333 | Seconds=12.67
+Epoch 036 | Loss=1.2684 | Val MAE=1.7648 | Seconds=13.06
+Epoch 037 | Loss=1.2380 | Val MAE=1.9481 | Seconds=12.85
+Epoch 038 | Loss=1.2508 | Val MAE=2.0710 | Seconds=12.73
+Epoch 039 | Loss=1.2166 | Val MAE=1.7429 | Seconds=12.83
+Epoch 040 | Loss=1.2300 | Val MAE=1.5087 | Seconds=12.75
+Epoch 041 | Loss=1.2796 | Val MAE=1.8388 | Seconds=12.73
+Epoch 042 | Loss=1.2052 | Val MAE=1.7088 | Seconds=12.73
+Epoch 043 | Loss=1.2464 | Val MAE=1.7419 | Seconds=12.80
+Epoch 044 | Loss=1.2243 | Val MAE=2.4472 | Seconds=13.05
+Epoch 045 | Loss=1.2066 | Val MAE=1.5296 | Seconds=12.86
+Epoch 046 | Loss=1.2193 | Val MAE=2.2279 | Seconds=12.87
+Epoch 047 | Loss=1.2403 | Val MAE=1.6612 | Seconds=12.89
+Epoch 048 | Loss=1.2141 | Val MAE=1.5501 | Seconds=12.84
+Epoch 049 | Loss=1.1804 | Val MAE=1.6137 | Seconds=12.85
+Epoch 050 | Loss=1.2052 | Val MAE=1.7112 | Seconds=12.88
+Epoch 051 | Loss=1.2345 | Val MAE=1.5458 | Seconds=13.01
+Epoch 052 | Loss=1.1626 | Val MAE=1.9716 | Seconds=13.12
+Epoch 053 | Loss=1.2346 | Val MAE=1.7263 | Seconds=13.16
+Epoch 054 | Loss=1.2279 | Val MAE=1.6986 | Seconds=13.30
+Epoch 055 | Loss=1.1931 | Val MAE=1.5336 | Seconds=13.36
+Early stopping triggered.
+Best epoch: 40 | Stopped epoch: 55 | Fit seconds: 693.99
+
+===== CPU INNER FOLD 2/3 =====
+Epoch 001 | Loss=8.5768 | Val MAE=6.7296 | Seconds=13.33
+Epoch 002 | Loss=3.3870 | Val MAE=2.7715 | Seconds=13.77
+Epoch 003 | Loss=1.7250 | Val MAE=2.1372 | Seconds=13.55
+Epoch 004 | Loss=1.6384 | Val MAE=1.8261 | Seconds=13.46
+Epoch 005 | Loss=1.5928 | Val MAE=1.7962 | Seconds=13.41
+Epoch 006 | Loss=1.5534 | Val MAE=1.4393 | Seconds=13.68
+Epoch 007 | Loss=1.5418 | Val MAE=1.5725 | Seconds=13.25
+Epoch 008 | Loss=1.5495 | Val MAE=1.9360 | Seconds=13.17
+Epoch 009 | Loss=1.4886 | Val MAE=1.5244 | Seconds=13.87
+Epoch 010 | Loss=1.4905 | Val MAE=1.9040 | Seconds=13.21
+Epoch 011 | Loss=1.4799 | Val MAE=1.8174 | Seconds=13.08
+Epoch 012 | Loss=1.4626 | Val MAE=1.6071 | Seconds=13.11
+Epoch 013 | Loss=1.4341 | Val MAE=1.7892 | Seconds=13.25
+Epoch 014 | Loss=1.4898 | Val MAE=2.5074 | Seconds=13.28
+Epoch 015 | Loss=1.4223 | Val MAE=1.4264 | Seconds=13.40
+Epoch 016 | Loss=1.4485 | Val MAE=1.5598 | Seconds=13.41
+Epoch 017 | Loss=1.4934 | Val MAE=1.7662 | Seconds=13.50
+Epoch 018 | Loss=1.4125 | Val MAE=1.3239 | Seconds=13.75
+Epoch 019 | Loss=1.3794 | Val MAE=1.3798 | Seconds=13.63
+Epoch 020 | Loss=1.3769 | Val MAE=1.4337 | Seconds=13.78
+Epoch 021 | Loss=1.3873 | Val MAE=1.3939 | Seconds=13.53
+Epoch 022 | Loss=1.3936 | Val MAE=1.4271 | Seconds=13.31
+Epoch 023 | Loss=1.3623 | Val MAE=1.4650 | Seconds=13.27
+Epoch 024 | Loss=1.3316 | Val MAE=1.4883 | Seconds=13.16
+Epoch 025 | Loss=1.3850 | Val MAE=1.3595 | Seconds=13.05
+Epoch 026 | Loss=1.3777 | Val MAE=1.7228 | Seconds=13.03
+Epoch 027 | Loss=1.3410 | Val MAE=1.5194 | Seconds=13.03
+Epoch 028 | Loss=1.3851 | Val MAE=1.4828 | Seconds=13.11
+Epoch 029 | Loss=1.3400 | Val MAE=2.3510 | Seconds=13.07
+Epoch 030 | Loss=1.3352 | Val MAE=1.8631 | Seconds=13.07
+Epoch 031 | Loss=1.3619 | Val MAE=1.4010 | Seconds=13.18
+Epoch 032 | Loss=1.3412 | Val MAE=1.8693 | Seconds=13.58
+Epoch 033 | Loss=1.3713 | Val MAE=1.6495 | Seconds=14.34
+Early stopping triggered.
+Best epoch: 18 | Stopped epoch: 33 | Fit seconds: 441.65
+
+===== CPU INNER FOLD 3/3 =====
+Epoch 001 | Loss=8.3055 | Val MAE=5.3093 | Seconds=13.83
+Epoch 002 | Loss=2.6414 | Val MAE=2.1263 | Seconds=14.29
+Epoch 003 | Loss=1.6385 | Val MAE=1.8247 | Seconds=14.09
+Epoch 004 | Loss=1.5289 | Val MAE=2.2068 | Seconds=14.06
+Epoch 005 | Loss=1.4880 | Val MAE=2.3273 | Seconds=14.02
+Epoch 006 | Loss=1.4543 | Val MAE=1.7439 | Seconds=14.03
+Epoch 007 | Loss=1.4505 | Val MAE=2.0274 | Seconds=14.11
+Epoch 008 | Loss=1.4727 | Val MAE=1.6335 | Seconds=13.98
+Epoch 009 | Loss=1.4132 | Val MAE=1.6489 | Seconds=14.10
+Epoch 010 | Loss=1.4160 | Val MAE=1.5698 | Seconds=14.06
+Epoch 011 | Loss=1.4239 | Val MAE=1.6992 | Seconds=13.76
+Epoch 012 | Loss=1.4000 | Val MAE=1.9617 | Seconds=13.73
+Epoch 013 | Loss=1.3686 | Val MAE=1.6628 | Seconds=13.89
+Epoch 014 | Loss=1.3942 | Val MAE=1.5764 | Seconds=13.73
+Epoch 015 | Loss=1.3697 | Val MAE=2.1872 | Seconds=13.80
+Epoch 016 | Loss=1.3646 | Val MAE=1.7128 | Seconds=13.79
+Epoch 017 | Loss=1.3512 | Val MAE=1.6876 | Seconds=13.80
+Epoch 018 | Loss=1.3363 | Val MAE=1.6667 | Seconds=13.85
+Epoch 019 | Loss=1.3311 | Val MAE=1.5258 | Seconds=13.78
+Epoch 020 | Loss=1.3326 | Val MAE=1.7477 | Seconds=13.73
+Epoch 021 | Loss=1.3151 | Val MAE=2.0901 | Seconds=13.87
+Epoch 022 | Loss=1.3201 | Val MAE=1.6117 | Seconds=13.82
+Epoch 023 | Loss=1.3528 | Val MAE=1.5453 | Seconds=13.75
+Epoch 024 | Loss=1.2860 | Val MAE=1.5417 | Seconds=13.82
+Epoch 025 | Loss=1.3583 | Val MAE=1.7869 | Seconds=14.01
+Epoch 026 | Loss=1.2939 | Val MAE=1.9235 | Seconds=14.37
+Epoch 027 | Loss=1.3054 | Val MAE=1.5171 | Seconds=13.61
+Epoch 028 | Loss=1.3068 | Val MAE=1.8487 | Seconds=13.57
+Epoch 029 | Loss=1.2807 | Val MAE=1.8154 | Seconds=13.55
+Epoch 030 | Loss=1.2827 | Val MAE=1.6148 | Seconds=13.46
+Epoch 031 | Loss=1.2645 | Val MAE=1.6411 | Seconds=13.43
+Epoch 032 | Loss=1.2616 | Val MAE=1.7649 | Seconds=13.47
+Epoch 033 | Loss=1.3310 | Val MAE=1.7079 | Seconds=13.40
+Epoch 034 | Loss=1.2759 | Val MAE=1.5208 | Seconds=13.44
+Epoch 035 | Loss=1.2707 | Val MAE=1.5279 | Seconds=13.46
+Epoch 036 | Loss=1.2435 | Val MAE=1.7421 | Seconds=13.79
+Epoch 037 | Loss=1.2775 | Val MAE=1.5181 | Seconds=13.64
+Epoch 038 | Loss=1.2993 | Val MAE=1.8340 | Seconds=13.71
+Epoch 039 | Loss=1.2227 | Val MAE=1.5616 | Seconds=13.87
+Epoch 040 | Loss=1.2390 | Val MAE=1.5030 | Seconds=13.90
+Epoch 041 | Loss=1.2094 | Val MAE=1.6108 | Seconds=14.02
+Epoch 042 | Loss=1.2341 | Val MAE=1.5978 | Seconds=13.93
+Epoch 043 | Loss=1.2255 | Val MAE=1.4665 | Seconds=13.96
+Epoch 044 | Loss=1.2284 | Val MAE=1.5255 | Seconds=14.07
+Epoch 045 | Loss=1.2567 | Val MAE=1.6609 | Seconds=14.20
+Epoch 046 | Loss=1.2262 | Val MAE=1.4488 | Seconds=14.05
+Epoch 047 | Loss=1.2177 | Val MAE=1.5609 | Seconds=13.91
+Epoch 048 | Loss=1.1830 | Val MAE=1.5279 | Seconds=13.91
+Epoch 049 | Loss=1.1834 | Val MAE=1.5580 | Seconds=13.85
+Epoch 050 | Loss=1.2129 | Val MAE=1.7032 | Seconds=14.63
+Epoch 051 | Loss=1.1921 | Val MAE=1.7940 | Seconds=13.87
+Epoch 052 | Loss=1.2084 | Val MAE=1.8213 | Seconds=13.91
+Epoch 053 | Loss=1.1723 | Val MAE=1.5766 | Seconds=13.83
+Epoch 054 | Loss=1.1697 | Val MAE=2.7599 | Seconds=13.93
+Epoch 055 | Loss=1.2072 | Val MAE=1.4725 | Seconds=13.77
+Epoch 056 | Loss=1.1670 | Val MAE=1.5482 | Seconds=13.72
+Epoch 057 | Loss=1.1730 | Val MAE=1.6899 | Seconds=13.62
+Epoch 058 | Loss=1.1770 | Val MAE=1.4566 | Seconds=13.60
+Epoch 059 | Loss=1.1749 | Val MAE=2.0554 | Seconds=13.56
+Epoch 060 | Loss=1.1770 | Val MAE=1.4358 | Seconds=13.65
+Epoch 061 | Loss=1.1741 | Val MAE=1.4845 | Seconds=13.70
+Epoch 062 | Loss=1.1690 | Val MAE=1.5931 | Seconds=13.76
+Epoch 063 | Loss=1.1703 | Val MAE=2.0347 | Seconds=13.91
+Epoch 064 | Loss=1.2083 | Val MAE=1.5318 | Seconds=14.06
+Epoch 065 | Loss=1.1620 | Val MAE=2.0870 | Seconds=13.88
+Epoch 066 | Loss=1.1624 | Val MAE=1.6256 | Seconds=13.84
+Epoch 067 | Loss=1.1279 | Val MAE=2.3536 | Seconds=13.76
+Epoch 068 | Loss=1.1595 | Val MAE=1.6799 | Seconds=13.78
+Epoch 069 | Loss=1.1220 | Val MAE=1.6262 | Seconds=13.79
+Epoch 070 | Loss=1.1452 | Val MAE=1.4643 | Seconds=14.20
+Epoch 071 | Loss=1.0965 | Val MAE=1.6131 | Seconds=14.06
+Epoch 072 | Loss=1.1383 | Val MAE=1.8318 | Seconds=14.40
+Epoch 073 | Loss=1.1087 | Val MAE=1.6892 | Seconds=14.97
+Epoch 074 | Loss=1.1003 | Val MAE=1.7779 | Seconds=14.43
+Epoch 075 | Loss=1.1345 | Val MAE=1.5653 | Seconds=14.60
+Early stopping triggered.
+Best epoch: 60 | Stopped epoch: 75 | Fit seconds: 1041.50
+
+===== CPU OUTER REFIT =====
+Selected epochs: 40
+Refit 001/40 | Loss=6.9145 | Seconds=14.78
+Refit 002/40 | Loss=1.7633 | Seconds=15.17
+Refit 003/40 | Loss=1.5926 | Seconds=14.78
+Refit 004/40 | Loss=1.4803 | Seconds=14.98
+Refit 005/40 | Loss=1.4968 | Seconds=14.61
+Refit 006/40 | Loss=1.4424 | Seconds=14.53
+Refit 007/40 | Loss=1.4397 | Seconds=14.39
+Refit 008/40 | Loss=1.4029 | Seconds=14.68
+Refit 009/40 | Loss=1.3731 | Seconds=14.53
+Refit 010/40 | Loss=1.4143 | Seconds=14.56
+Refit 011/40 | Loss=1.3656 | Seconds=14.60
+Refit 012/40 | Loss=1.3929 | Seconds=14.61
+Refit 013/40 | Loss=1.3803 | Seconds=14.69
+Refit 014/40 | Loss=1.3483 | Seconds=14.77
+Refit 015/40 | Loss=1.3575 | Seconds=14.95
+Refit 016/40 | Loss=1.3604 | Seconds=14.82
+Refit 017/40 | Loss=1.3266 | Seconds=14.96
+Refit 018/40 | Loss=1.3560 | Seconds=14.53
+Refit 019/40 | Loss=1.3258 | Seconds=14.44
+Refit 020/40 | Loss=1.3066 | Seconds=15.03
+Refit 021/40 | Loss=1.3232 | Seconds=14.24
+Refit 022/40 | Loss=1.3336 | Seconds=14.15
+Refit 023/40 | Loss=1.3227 | Seconds=14.22
+Refit 024/40 | Loss=1.2672 | Seconds=14.22
+Refit 025/40 | Loss=1.2738 | Seconds=14.20
+Refit 026/40 | Loss=1.2933 | Seconds=14.21
+Refit 027/40 | Loss=1.3017 | Seconds=14.29
+Refit 028/40 | Loss=1.2795 | Seconds=14.25
+Refit 029/40 | Loss=1.2882 | Seconds=14.29
+Refit 030/40 | Loss=1.3151 | Seconds=14.24
+Refit 031/40 | Loss=1.3023 | Seconds=14.25
+Refit 032/40 | Loss=1.2750 | Seconds=14.23
+Refit 033/40 | Loss=1.2723 | Seconds=14.25
+Refit 034/40 | Loss=1.2259 | Seconds=14.24
+Refit 035/40 | Loss=1.2853 | Seconds=14.25
+Refit 036/40 | Loss=1.2532 | Seconds=14.26
+Refit 037/40 | Loss=1.2508 | Seconds=14.30
+Refit 038/40 | Loss=1.2850 | Seconds=14.53
+Refit 039/40 | Loss=1.2647 | Seconds=14.22
+Refit 040/40 | Loss=1.2847 | Seconds=14.26
+
+===== FINAL METRICS =====
+device scenario  repeat  outer_fold  seed      mae     rmse  spearman  pr_auc_ap  selected_epochs  inner_fit_seconds  outer_refit_seconds  training_seconds  predict_seconds  total_seconds
+   cpu        A       1           1    42 1.462704 1.919558  0.818175    0.77594               40        2177.137364           579.497794       2756.635158          5.43879    2762.299102
+Saved: /Users/ceydanur/Downloads/ctg-analysis-infra/reports/cpu_mps_validation/cpu
+CPU TRAINING: COMPLETE
