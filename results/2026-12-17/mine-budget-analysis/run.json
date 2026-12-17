@@ -1,0 +1,60 @@
+{
+  "complete": true,
+  "source_hashes": {
+    "C:\\Users\\LENOVO\\OneDrive\\Desktop\\ctg-disagreement-triage\\results\\folds.csv": "297677df6dfb25593a4252162e9f742dd8e206e8ffa123a2b73d2a2bed942f23",
+    "C:\\Users\\LENOVO\\OneDrive\\Desktop\\ctg-disagreement-triage\\results\\targets.csv": "02db44cab8513caad4dd817c3fa53aaaf1139f756e119b6a810af0003376a64d",
+    "C:\\Users\\LENOVO\\OneDrive\\Desktop\\ctg-disagreement-triage\\data\\processed\\features.csv": "db0b35e7655da4da890399dc1233c86249b45530be64edd8bd9bd8c64a7c166c",
+    "C:\\Users\\LENOVO\\OneDrive\\Desktop\\ctg-disagreement-triage\\results\\2026-12-16\\alperen-stage7-report\\A\\budget_inputs.csv.gz": "5fb0be2f191abe709c56b7ec0dfd6644f0aa05020a888567f61e62fab2ee9eea",
+    "C:\\Users\\LENOVO\\OneDrive\\Desktop\\ctg-disagreement-triage\\results\\2026-12-16\\alperen-stage7\\A\\predictions.csv.gz": "7ab45b530d8f11b50fc4f32c1772fb1a6f022b3498933e5911cabb382e51c2da",
+    "C:\\Users\\LENOVO\\OneDrive\\Desktop\\ctg-disagreement-triage\\results\\2026-12-16\\mine-linear-models\\predictions.csv.gz": "df2bff88485d0e326f94f54a01daed771deb28f755b89468998f97a9de737668",
+    "C:\\Users\\LENOVO\\OneDrive\\Desktop\\ctg-disagreement-triage\\results\\2026-12-16\\alperen-stage7-report\\B-doctor1\\budget_inputs.csv.gz": "d349b42e3dfa28ab95cc41d92702d332fe61325614b3f5ed4e400f9f800400c5",
+    "C:\\Users\\LENOVO\\OneDrive\\Desktop\\ctg-disagreement-triage\\results\\2026-12-16\\alperen-stage7\\B-doctor1\\predictions.csv.gz": "3d486d86e2b037c1d9946ba3148a780b9f457031d9d8ce0054dad50023054b8f",
+    "C:\\Users\\LENOVO\\OneDrive\\Desktop\\ctg-disagreement-triage\\results\\2026-12-16\\mine-scenario-b\\B-doctor1\\predictions.csv.gz": "45990e6596cbf5cb31c52e122533a996fd222ca3d7567bd6f360566d4505def4",
+    "C:\\Users\\LENOVO\\OneDrive\\Desktop\\ctg-disagreement-triage\\results\\2026-12-16\\alperen-stage7-report\\B-doctor2\\budget_inputs.csv.gz": "cbbeed5b5bf9d97a709f8ca577bdf809fa38443d7e433fd67bb4414232d81c91",
+    "C:\\Users\\LENOVO\\OneDrive\\Desktop\\ctg-disagreement-triage\\results\\2026-12-16\\alperen-stage7\\B-doctor2\\predictions.csv.gz": "7527d448d73ca9bd4748758c2f9fa0a1c9743c66a037c70fa99fba4a5fec1102",
+    "C:\\Users\\LENOVO\\OneDrive\\Desktop\\ctg-disagreement-triage\\results\\2026-12-16\\mine-scenario-b\\B-doctor2\\predictions.csv.gz": "82869d6e799e3b5e026893a1e865ba464850d895860bedc62d258b151617dd9a",
+    "C:\\Users\\LENOVO\\OneDrive\\Desktop\\ctg-disagreement-triage\\results\\2026-12-16\\alperen-stage7-report\\B-doctor3\\budget_inputs.csv.gz": "9644fcfaa8fb3913561c9cdde676c80c88d130554a63b3a307fe464f53a54565",
+    "C:\\Users\\LENOVO\\OneDrive\\Desktop\\ctg-disagreement-triage\\results\\2026-12-16\\alperen-stage7\\B-doctor3\\predictions.csv.gz": "b8a0c48066f37527756e64b58e6ca18cb6b6171db4e3ce074a458b775928fcd7",
+    "C:\\Users\\LENOVO\\OneDrive\\Desktop\\ctg-disagreement-triage\\results\\2026-12-16\\mine-scenario-b\\B-doctor3\\predictions.csv.gz": "f96372f0e9bb27fc14cb92536abb3391fcdd4b7d5c5160281a35f082f77b5e65"
+  },
+  "n_boot": 2000,
+  "seed": 42,
+  "budgets": [
+    5,
+    10,
+    15,
+    20,
+    30,
+    50
+  ],
+  "strategies": [
+    "S0",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "oracle"
+  ],
+  "metrics": [
+    "recall_at_k",
+    "precision_at_k",
+    "mean_selected_disagreement"
+  ],
+  "rotations": [
+    "A",
+    "B-doctor1",
+    "B-doctor2",
+    "B-doctor3",
+    "B-reader-mean"
+  ],
+  "python": "3.12.10",
+  "numpy": "2.2.6",
+  "pandas": "2.2.3",
+  "s0_point": "1000 official permutations",
+  "s0_bootstrap": "conditional random expectation; separate ci_reference_estimate",
+  "p_method": "two-sided null-centered bootstrap with plus-one correction",
+  "holm_family": "24 contrasts per rotation and metric; A/B-reader-mean recall primary",
+  "min_valid_fraction": 0.95,
+  "protocol_confirmed": true
+}
