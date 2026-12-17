@@ -1,0 +1,48 @@
+{
+  "status": "final_validated",
+  "git_commit": "d631aa43cc6aa292b0ea2546ecaddb5fdc7d75da",
+  "confidence_intervals_included": true,
+  "holm_comparisons_included": true,
+  "confidence_level": 0.95,
+  "bootstrap_repetitions": 2000,
+  "bootstrap_seed": 42,
+  "budgets": [
+    5,
+    10,
+    15,
+    20,
+    30,
+    50
+  ],
+  "strategies": [
+    "S0",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "oracle"
+  ],
+  "plot_rows": 84,
+  "reader_level_rows": 126,
+  "model_retraining": false,
+  "bootstrap_recomputed": false,
+  "s0_plot_estimand": "analytical_random_expectation",
+  "s0_original_estimate_preserved": true,
+  "source_hashes": {
+    "results/2026-12-17/mine-budget-analysis/budget_summary.csv": "be5680053788dcaa66f60e760823d34dc968db384fba20e9bdb9e9847476f192",
+    "results/2026-12-17/mine-budget-analysis/paired_comparisons.csv": "8d196c9ed1b5a7bc6af7acd66291233e9acab0c6cb7ca510272b965bbf8ff52b",
+    "results/2026-12-17/mine-budget-analysis/relative_to_random.csv": "654cf41f6a0e188b148f423a5c9c1d7fd56c2b8067813ce1751b654d1ba96ea5",
+    "results/2026-12-17/mine-budget-analysis/bootstrap_draws.npz": "8c42886e3290a0feab8a087a437cbdc3e49b6682442b79d4327adef16af06315",
+    "results/2026-12-17/mine-budget-analysis/run.json": "908d074e04e0024286eeda6fde3971dc9fc224a2d5b80a7c215eb0e528890d31",
+    "results/2026-12-17/alperen-turn5/point_estimates.csv": "49ef52c3ddb631cdf6197847259fc3149a16cf30d04c7e828a371ab647fc74ac"
+  },
+  "visual_review": "passed",
+  "independent_statistical_validation": "passed",
+  "csv_reproduction": "4_of_4_exact",
+  "png_reproduction": "2_of_2_pixel_identical",
+  "bootstrap_draws_independently_regenerated": false,
+  "generator_path": "src/turn5_final_figures.py",
+  "generator_sha256": "f40c2e7cab24be2802abe26e782729b0216e077d57d21f818c40524327038ae7",
+  "generation_provenance": "original_inline_generator_verified_against_permanent_module"
+}
