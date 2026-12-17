@@ -1,0 +1,19 @@
+{
+  "scenario": "A",
+  "repeat": 1,
+  "outer_fold": 1,
+  "seed": 42,
+  "test_segments": 955,
+  "cpu_training_seconds": 2756.635157749988,
+  "mps_training_seconds": 333.2015124579775,
+  "mps_speedup": 8.273177205633626,
+  "time_reduction_pct": 87.91274530758209,
+  "mean_absolute_prediction_difference": 1.0633097465968586,
+  "max_absolute_prediction_difference": 2.938474000000001,
+  "initial_weights_equal": true,
+  "normalization_equal": true,
+  "test_samples_equal": true,
+  "augmentation_stream_equality_established": false,
+  "statistical_equivalence_established": false,
+  "outer_test_used_for_training": false
+}
