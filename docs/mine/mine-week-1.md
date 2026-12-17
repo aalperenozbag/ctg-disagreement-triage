@@ -7,7 +7,7 @@
 
 | Date | Stage | Contribution |
 |---|---|---|
-| 6 Dec | 0 | Literature review and novelty assessment (`docs/stage-0/`). |
+| 6 Dec | 0 | Literature review and novelty assessment (`docs/mine/literature-review/`). |
 | 7–8 Dec | 2 | Score EDA, Friedman, Holm-adjusted Wilcoxon, Pearson/Spearman and Bland–Altman. |
 | 9–10 Dec | 3–4 | Fixed targets and training-only target validation on shared folds. |
 | 11 Dec | 2 | ICC, interval Krippendorff alpha, group-bootstrap intervals and LOWESS. |
