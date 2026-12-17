@@ -55,4 +55,4 @@ A and B target different quantities. Their error and AP values cannot establish 
 
 Code: [Scenario B models](../../src/mine_scenario_b.py). Results: [Mine model outputs](../../results/2026-12-16/mine-scenario-b/), [reader mean](../../results/2026-12-16/alperen-stage7-report/B-reader-mean.csv), [Doctor 1](../../results/2026-12-16/alperen-stage7-report/B-doctor1/table2.csv), [Doctor 2](../../results/2026-12-16/alperen-stage7-report/B-doctor2/table2.csv), [Doctor 3](../../results/2026-12-16/alperen-stage7-report/B-doctor3/table2.csv). Reader-specific CSV tables retain all regression metrics and CIs.
 
-[Back to weekly overview](../mine-week-2.md)
+[Back to research overview](research-overview.md)

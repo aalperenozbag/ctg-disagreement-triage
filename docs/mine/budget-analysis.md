@@ -131,4 +131,4 @@ All budget and reader combinations, including complete precision, mean selected 
 
 **Status:** statistical analysis and official outputs completed and merged. Final Table 3 and Figure 3 confidence-band reconciliation is pending.
 
-[Back to weekly overview](../mine-week-2.md)
+[Back to research overview](research-overview.md)

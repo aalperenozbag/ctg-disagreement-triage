@@ -1,0 +1,34 @@
+{
+  "complete": true,
+  "scenario": "A",
+  "target": "D_SD",
+  "upper_pct": [
+    10,
+    20,
+    30
+  ],
+  "bootstrap_draws": 2000,
+  "bootstrap_seed": 42,
+  "model_training": false,
+  "models": [
+    "K0",
+    "K2",
+    "XGBoost"
+  ],
+  "source_note": "K0/K2 published full-grid; XGBoost frozen H4 D_SD; original model training thread counts retained",
+  "source_sha256": {
+    "folds": "297677df6dfb25593a4252162e9f742dd8e206e8ffa123a2b73d2a2bed942f23",
+    "targets": "02db44cab8513caad4dd817c3fa53aaaf1139f756e119b6a810af0003376a64d",
+    "baseline_predictions": "09e1b92ef41601b405399b8fc628f7be1362603a32f55ac2b545d88cf7d2c268",
+    "baseline_manifest": "f7276362b374b15d8b24db479c5ece8c1f500718fc6518bb2325442799ca7398",
+    "h4_predictions": "7d477a54ffc9b298677b554c77cbc67a08564b5b14617e14e505e7c3fa16c48c",
+    "h4_manifest": "fb9df613b83efe62c3a06e5aa17bd468f6ec2c6b5822181f794fac46d61c935b"
+  },
+  "implementation_sha256": "cda422e9e11217f6015bb6ac549cde426002d3d7a4c9b79f12e74b722fdddf30",
+  "files": {
+    "bootstrap_draws.npz": "31637fecad0b373691c6c881959915006188425a00cf3b4e4ada563764c7993e",
+    "fold_metrics.csv": "8efb344038ef3db3e88bf8fee860af9f67a00c259baa30e748819379e03b4bc1",
+    "model_summary.csv": "2e4e1ab69c4fd12772ed759d036bf1c23283d09902c65b37fba8364c4a3e8751",
+    "paired_comparison.csv": "1bc254dfe5609aa28b99d3be308d59bb0e4b1e3c6e6449fb77106e05b97e2f92"
+  }
+}
