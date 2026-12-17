@@ -6,7 +6,7 @@ from .budget_metrics import BUDGETS, budget_to_k
 from .evaluation_metrics import score_predictions, calculate_pr_auc
 from .group_bootstrap import METRICS, _weighted_ap
 from .split_data import KEYS
-from .stage7_xgb import FOLD, MEMBERS
+from .stage7_xgb import FOLD, MEMBERS, s1_score
 
 MATCH = [*FOLD, *KEYS, "seed"]
 
@@ -19,6 +19,12 @@ def reference(folds, targets, reader):
     train["truth"] = train.sequence_id.map(y)
     cuts = train.groupby(FOLD).truth.quantile(.8).rename("cutoff")
     out = folds.loc[folds.outer_role == "test", MATCH].join(cuts, on=FOLD)
+    if "doctoravg" in targets:
+        train["doctoravg"] = train.sequence_id.map(targets.set_index("sequence_id").doctoravg)
+        if not np.isfinite(train.doctoravg).all():
+            raise ValueError("Missing or nonfinite training doctoravg")
+        centers = train.groupby(FOLD).doctoravg.median().rename("s1_center")
+        out = out.join(centers, on=FOLD)
     out["y_true"] = out.sequence_id.map(y)
     out["D_high"] = (out.y_true >= out.cutoff).astype(int)
     return out.sort_values(MATCH).reset_index(drop=True)
@@ -48,7 +54,8 @@ def validate(p, expected, reader):
         if not np.isfinite(p[MEMBERS + ["S1", "S2", "S3", "S4"]]).all().all():
             raise ValueError("Nonfinite strategy input")
         np.testing.assert_allclose(p.predicted_doctoravg, p[MEMBERS].mean(axis=1))
-        np.testing.assert_allclose(p.S1, -(p.predicted_doctoravg - 50).abs(), atol=1e-10)
+        np.testing.assert_allclose(p.S1, s1_score(p.predicted_doctoravg, expected.s1_center),
+                                   atol=1e-10, rtol=0)
         np.testing.assert_allclose(p.S2, p[MEMBERS].var(axis=1), atol=1e-10)
         np.testing.assert_allclose(p.S4, p.y_pred)
         if not p.S3.between(0, 100).all():
