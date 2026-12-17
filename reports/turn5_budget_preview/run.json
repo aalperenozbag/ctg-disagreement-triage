@@ -1,0 +1,26 @@
+{
+  "status": "preliminary_pending_team_inference",
+  "input_sha256": "db02f5b25d564e114929b31374ba5e946f21c7db6ee6dec952ab69e12fb536fc",
+  "budgets": [
+    5,
+    10,
+    15,
+    20,
+    30,
+    50
+  ],
+  "strategies": [
+    "S0",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "oracle"
+  ],
+  "point_estimate_rows": 210,
+  "confidence_intervals_included": false,
+  "holm_comparisons_included": false,
+  "model_retraining": false,
+  "aggregation": "Equal outer-fold means; B averages three readers within each matched fold."
+}
