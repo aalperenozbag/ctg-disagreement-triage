@@ -1,5 +1,5 @@
 {
-  "status": "point_estimates_pending_team_inference",
+  "status": "reconciled_with_final_figures",
   "input_sha256": {
     "results/2026-12-16/alperen-stage7-report/A/budget_inputs.csv.gz": "5fb0be2f191abe709c56b7ec0dfd6644f0aa05020a888567f61e62fab2ee9eea",
     "results/2026-12-16/alperen-stage7-report/B-doctor1/budget_inputs.csv.gz": "d349b42e3dfa28ab95cc41d92702d332fe61325614b3f5ed4e400f9f800400c5",
@@ -26,5 +26,8 @@
   "rows": 2520,
   "s0_draws": 1000,
   "rounding": "floor, minimum one",
-  "tie_break": "ascending sequence_id"
+  "tie_break": "ascending sequence_id",
+  "bootstrap_draws": 2000,
+  "inference": "results/2026-12-17/mine-budget-analysis",
+  "figures": "reports/turn5_budget_final"
 }
