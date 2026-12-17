@@ -35,4 +35,4 @@ The preselected direct XGBoost score (S4) and rater-based Ridge_Raters score (S5
 
 Code: [linear models](../../src/mine_linear_models.py). Results: [Mine model outputs](../../results/2026-12-16/mine-linear-models/), [complete Scenario A Table 2](../../results/2026-12-16/alperen-stage7-report/A/table2.csv). See [integrated verification](integrated-statistical-review.md).
 
-[Back to weekly overview](../mine-week-2.md)
+[Back to research overview](research-overview.md)

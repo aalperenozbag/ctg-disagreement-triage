@@ -1,5 +1,5 @@
 
-# Week 1 — Research Progress (6–12 December 2026)
+# Exploratory Statistical Analysis and Expert Agreement
 
 **Project:** CTG Disagreement Triage | **Contributor:** Amine Açar (mine)
 

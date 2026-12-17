@@ -50,4 +50,4 @@ The results meet the feasibility continuation criterion. Scenario A remains the 
 
 Code: [feasibility analysis](../../src/mine_feasibility.py). Results: [model summary](../../results/2026-12-16/mine-feasibility-full-grid/model_summary.csv), [paired comparison](../../results/2026-12-16/mine-feasibility-full-grid/paired_comparison.csv), [run record](../../results/2026-12-16/mine-feasibility-full-grid/run.json). The full-grid results, rather than a pilot, support the decision.
 
-[Back to weekly overview](../mine-week-2.md)
+[Back to research overview](research-overview.md)

@@ -41,4 +41,4 @@ Budget-specific random-reference estimands, paired tests and Holm families are d
 
 Shared components: [evaluation metrics](../../src/evaluation_metrics.py), [group bootstrap](../../src/group_bootstrap.py), [model evaluation](../../src/mine_model_evaluation.py), [budget metrics](../../src/budget_metrics.py). Shared inputs: [fold assignments](../../results/folds.csv), [targets](../../results/targets.csv). The [integrated statistical review](integrated-statistical-review.md) records verification and limitations.
 
-[Back to weekly overview](../mine-week-2.md)
+[Back to research overview](research-overview.md)
