@@ -159,6 +159,69 @@ class CTGNormalizer:
         }
 
 
+
+class ReaderScoreNormalizer:
+    """Train-only normalization for the known reader score."""
+
+    def __init__(self):
+        self.mean = None
+        self.std = None
+
+    @staticmethod
+    def _validate(scores):
+        values = np.asarray(scores, dtype=np.float64)
+
+        if values.ndim != 1:
+            raise ValueError("Reader scores must be one-dimensional")
+
+        if values.size == 0:
+            raise ValueError("Reader scores must not be empty")
+
+        if not np.isfinite(values).all():
+            raise ValueError("Non-finite reader scores")
+
+        return values
+
+    def fit(self, scores_train):
+        values = self._validate(scores_train)
+
+        self.mean = float(np.mean(values))
+
+        std = float(np.std(values, ddof=0))
+
+        self.std = std if std > 1e-8 else 1.0
+
+        return self
+
+    def transform(self, scores):
+        if self.mean is None or self.std is None:
+            raise RuntimeError("Reader normalizer must be fitted first")
+
+        values = self._validate(scores)
+
+        output = (
+            (values - self.mean) / self.std
+        ).astype(np.float32)
+
+        if not np.isfinite(output).all():
+            raise ValueError("Non-finite normalized reader scores")
+
+        return output
+
+    def fit_transform(self, scores_train):
+        return self.fit(scores_train).transform(scores_train)
+
+    def settings(self):
+        if self.mean is None or self.std is None:
+            raise RuntimeError("Reader normalizer not fitted")
+
+        return {
+            "known_reader_score_mean": self.mean,
+            "known_reader_score_std": self.std,
+            "known_reader_score_normalization": "train_only_zscore",
+        }
+
+
 if __name__ == "__main__":
 
     X, sequence_ids = load_raw_signals()

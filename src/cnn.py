@@ -14,14 +14,24 @@ from torch import nn
 from torch.utils.data import Dataset, DataLoader
 
 if __package__:
-    from .cnn_data import CTGNormalizer, get_signal_rows, load_raw_signals
+    from .cnn_data import (
+        CTGNormalizer,
+        ReaderScoreNormalizer,
+        get_signal_rows,
+        load_raw_signals,
+    )
     from .evaluation_metrics import score_predictions
     from .prepare_modeling_dataset import (
         CONFIG_PATH, get_inner_fold, get_outer_fold, load_modeling_inputs, verify_input_hashes,
     )
     from .train import MODEL_PREDICTION_COLUMNS, run_grouped_model
 else:
-    from cnn_data import CTGNormalizer, get_signal_rows, load_raw_signals
+    from cnn_data import (
+        CTGNormalizer,
+        ReaderScoreNormalizer,
+        get_signal_rows,
+        load_raw_signals,
+    )
     from evaluation_metrics import score_predictions
     from prepare_modeling_dataset import (
         CONFIG_PATH, get_inner_fold, get_outer_fold, load_modeling_inputs, verify_input_hashes,
@@ -31,6 +41,121 @@ else:
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_PATH = ROOT / "results/stage-7/cnn"
 MODEL_NAME = "CNN"
+
+READERS = ("doctor1", "doctor2", "doctor3")
+
+
+def validate_cnn_scenario(
+    scenario="A",
+    reader="",
+    target="D_SD",
+):
+
+    if scenario == "A":
+
+        if reader != "":
+            raise ValueError(
+                "Scenario A does not accept a reader"
+            )
+
+        if target != "D_SD":
+            raise ValueError(
+                "Scenario A requires D_SD"
+            )
+
+    elif scenario == "B":
+
+        if reader not in READERS:
+            raise ValueError(
+                "Scenario B requires a valid reader"
+            )
+
+        if target != f"D_B_{reader}":
+            raise ValueError(
+                "Scenario B target mismatch"
+            )
+
+    else:
+
+        raise ValueError("Invalid scenario")
+
+
+def load_cnn_scenario_inputs(
+    scenario="A",
+    reader="",
+    target="D_SD",
+):
+
+    validate_cnn_scenario(
+        scenario,
+        reader,
+        target,
+    )
+
+    verify_input_hashes()
+
+    reader_scores = None
+
+    if scenario == "A":
+
+        _, y, folds = load_modeling_inputs()
+
+    else:
+
+        if __package__:
+
+            from .prepare_scenario_b_dataset import (
+                load_scenario_b_inputs,
+            )
+
+        else:
+
+            import sys
+
+            if str(ROOT) not in sys.path:
+                sys.path.insert(0, str(ROOT))
+
+            from src.prepare_scenario_b_dataset import (
+                load_scenario_b_inputs,
+            )
+
+        features, y, folds = (
+            load_scenario_b_inputs(reader)
+        )
+
+        reader_scores = features[
+            "known_reader_score"
+        ].copy()
+
+        assert reader_scores.index.equals(y.index)
+
+        assert np.isfinite(
+            reader_scores.to_numpy()
+        ).all()
+
+    raw, sequence_ids = load_raw_signals()
+
+    assert sequence_ids.is_unique
+    assert y.index.is_unique
+
+    assert set(sequence_ids) == set(y.index)
+
+    assert raw.shape == (3701, 3, 1024)
+
+    assert len(y) == 3701
+
+    assert np.isfinite(y.to_numpy()).all()
+
+    assert (y >= 0).all()
+
+    return (
+        raw,
+        sequence_ids,
+        y,
+        folds,
+        reader_scores,
+    )
+
 
 
 
@@ -64,6 +189,7 @@ class CTGDataset(Dataset):
         X,
         y,
         augment=False,
+        reader_scores=None,
     ):
 
         self.X = torch.as_tensor(
@@ -76,6 +202,30 @@ class CTGDataset(Dataset):
         )
 
         self.augment = augment
+
+        self.reader_scores = None
+
+        if reader_scores is not None:
+
+            scores = np.asarray(
+                reader_scores,
+                dtype=np.float32,
+            )
+
+            if scores.shape != (len(self.y),):
+                raise ValueError(
+                    "Reader score shape mismatch"
+                )
+
+            if not np.isfinite(scores).all():
+                raise ValueError(
+                    "Non-finite reader scores"
+                )
+
+            self.reader_scores = torch.as_tensor(
+                scores.copy(),
+                dtype=torch.float32,
+            )
 
     def __len__(self):
 
@@ -111,6 +261,14 @@ class CTGDataset(Dataset):
                 signal[channel] *= scale
 
             # AFM availability mask is unchanged.
+
+        if self.reader_scores is not None:
+
+            return (
+                signal,
+                self.reader_scores[index],
+                target,
+            )
 
         return signal, target
 
@@ -149,9 +307,11 @@ class ConvBlock(nn.Module):
 
 class CTGCNN(nn.Module):
 
-    def __init__(self):
+    def __init__(self, use_reader_score=False):
 
         super().__init__()
+
+        self.use_reader_score = use_reader_score
 
         self.features = nn.Sequential(
 
@@ -170,14 +330,51 @@ class CTGCNN(nn.Module):
 
             nn.Dropout(DROPOUT),
 
-            nn.Linear(128, 1),
+            nn.Linear(
+                129 if self.use_reader_score else 128,
+                1,
+            ),
 
         )
 
-    def forward(self, x):
+    def forward(self, x, reader_score=None):
+
+        if self.use_reader_score:
+
+            if reader_score is None:
+                raise ValueError(
+                    "Scenario B requires a reader score"
+                )
+
+            if reader_score.shape != (x.shape[0],):
+                raise ValueError(
+                    "Reader score batch shape mismatch"
+                )
+
+            if not torch.isfinite(reader_score).all():
+                raise ValueError(
+                    "Non-finite reader score"
+                )
+
+        elif reader_score is not None:
+
+            raise ValueError(
+                "Scenario A does not accept reader scores"
+            )
 
         x = self.features(x)
         x = self.pool(x)
+
+        if self.use_reader_score:
+
+            x = torch.cat(
+                (
+                    x.flatten(1),
+                    reader_score.reshape(-1, 1),
+                ),
+                dim=1,
+            )
+
         x = self.regressor(x)
 
         return x.squeeze(-1)
@@ -186,6 +383,35 @@ class CTGCNN(nn.Module):
 # --------------------------------------------------
 # TRAINING
 # --------------------------------------------------
+
+def forward_batch(model, batch, device):
+    """Support Scenario A and B batch structures."""
+
+    if len(batch) == 2:
+
+        signals, targets = batch
+
+        predictions = model(
+            signals.to(device)
+        )
+
+    elif len(batch) == 3:
+
+        signals, reader_scores, targets = batch
+
+        predictions = model(
+            signals.to(device),
+            reader_scores.to(device),
+        )
+
+    else:
+
+        raise ValueError(
+            "Unsupported CNN batch structure"
+        )
+
+    return predictions, targets
+
 
 def train_epoch(
     model,
@@ -199,14 +425,17 @@ def train_epoch(
 
     total_loss = 0.0
 
-    for signals, targets in loader:
-
-        signals = signals.to(device)
-        targets = targets.to(device)
+    for batch in loader:
 
         optimizer.zero_grad()
 
-        predictions = model(signals)
+        predictions, targets = forward_batch(
+            model,
+            batch,
+            device,
+        )
+
+        targets = targets.to(device)
 
         loss = criterion(
             predictions,
@@ -239,11 +468,13 @@ def predict(model, loader, device):
     predictions = []
     targets = []
 
-    for signals, y in loader:
+    for batch in loader:
 
-        signals = signals.to(device)
-
-        output = model(signals)
+        output, y = forward_batch(
+            model,
+            batch,
+            device,
+        )
 
         predictions.append(
             output.cpu().numpy()
@@ -356,9 +587,37 @@ def fit_model(
 # ARCHITECTURE CHECK
 # --------------------------------------------------
 
-def check_model():
+def check_model(
+    *,
+    scenario="A",
+    reader="",
+    target="D_SD",
+    ablation=None,
+):
 
-    model = CTGCNN()
+    validate_cnn_scenario(
+        scenario,
+        reader,
+        target,
+    )
+
+    if ablation is not None:
+
+        settings, output = cnn_ablation_contract(
+            ablation, scenario, reader, target
+        )
+
+        print("Ablation:", ablation)
+        print("Channel mask:", settings["channel_mask"])
+        print("Output identity:", output.name)
+
+    print("Scenario:", scenario)
+    print("Reader:", reader or "NONE")
+    print("Target:", target)
+
+    model = CTGCNN(
+        use_reader_score=scenario == "B"
+    )
 
     model.eval()
 
@@ -370,7 +629,53 @@ def check_model():
 
             x = torch.randn(4, 3, length)
 
-            y = model(x)
+            if ablation is not None:
+
+                x[:, 2, :] = torch.randint(
+                    0, 2, (4, length)
+                ).float()
+
+                original_x = x.numpy().copy()
+
+                masked = prepare_cnn_ablation_signals(
+                    original_x, ablation
+                )
+
+                for channel, active in enumerate(
+                    settings["channel_mask"]
+                ):
+
+                    if active:
+
+                        assert np.array_equal(
+                            masked[:, channel, :],
+                            original_x[:, channel, :],
+                        )
+
+                    else:
+
+                        assert np.all(
+                            masked[:, channel, :] == 0
+                        )
+
+                x = torch.as_tensor(masked)
+
+                print(
+                    f"Channel masking ({length}): PASS"
+                )
+
+            if scenario == "B":
+
+                scores = torch.tensor(
+                    [-1.5, -0.5, 0.5, 1.5],
+                    dtype=torch.float32,
+                )
+
+                y = model(x, scores)
+
+            else:
+
+                y = model(x)
 
             assert y.shape == (4,)
             assert torch.isfinite(y).all()
@@ -386,6 +691,12 @@ def check_model():
         if p.requires_grad
     )
 
+    expected_parameters = (
+        188226 if scenario == "B" else 188225
+    )
+
+    assert parameters == expected_parameters
+
     print("Trainable parameters:", parameters)
     print("Model training performed: NO")
     print("CNN ARCHITECTURE CHECK: PASS")
@@ -395,7 +706,57 @@ def check_model():
 # CPU PILOT
 # --------------------------------------------------
 
-def run_pilot(epochs, threads, device_name="cpu"):
+
+def prepare_cnn_ablation_signals(X, ablation=None):
+
+    if ablation is None:
+        return X
+
+    if __package__:
+        from .channel_ablation import mask_normalized_signals
+    else:
+        from channel_ablation import mask_normalized_signals
+
+    return mask_normalized_signals(X, ablation)
+
+
+def cnn_ablation_contract(
+    ablation, scenario, reader, target
+):
+
+    if __package__:
+        from .channel_ablation import (
+            ablation_manifest_settings,
+            ablation_output_path,
+        )
+    else:
+        from channel_ablation import (
+            ablation_manifest_settings,
+            ablation_output_path,
+        )
+
+    return (
+        ablation_manifest_settings(
+            MODEL_NAME, ablation,
+            scenario, reader, target,
+        ),
+        ablation_output_path(
+            MODEL_NAME, ablation,
+            scenario, reader, target,
+        ),
+    )
+
+
+def run_pilot(
+    epochs,
+    threads,
+    device_name="cpu",
+    *,
+    scenario="A",
+    reader="",
+    target="D_SD",
+    ablation=None,
+):
 
     torch.set_num_threads(threads)
 
@@ -405,11 +766,13 @@ def run_pilot(epochs, threads, device_name="cpu"):
         if not torch.backends.mps.is_available():
             raise RuntimeError("MPS is not available")
 
-    verify_input_hashes()
-
-    _, y, folds = load_modeling_inputs()
-
-    raw, sequence_ids = load_raw_signals()
+    raw, sequence_ids, y, folds, reader_scores = (
+        load_cnn_scenario_inputs(
+            scenario=scenario,
+            reader=reader,
+            target=target,
+        )
+    )
 
     assert set(sequence_ids) == set(y.index)
 
@@ -447,19 +810,45 @@ def run_pilot(epochs, threads, device_name="cpu"):
         X_val_raw
     )
 
+    X_train = prepare_cnn_ablation_signals(
+        X_train, ablation
+    )
+
+    X_val = prepare_cnn_ablation_signals(
+        X_val, ablation
+    )
+
     y_train = y.loc[train.index]
     y_val = y.loc[validation.index]
+
+    train_scores = None
+    val_scores = None
+    reader_normalizer = None
+
+    if reader_scores is not None:
+
+        reader_normalizer = ReaderScoreNormalizer()
+
+        train_scores = reader_normalizer.fit_transform(
+            reader_scores.loc[train.index].to_numpy()
+        )
+
+        val_scores = reader_normalizer.transform(
+            reader_scores.loc[validation.index].to_numpy()
+        )
 
     train_dataset = CTGDataset(
         X_train,
         y_train,
         augment=True,
+        reader_scores=train_scores,
     )
 
     val_dataset = CTGDataset(
         X_val,
         y_val,
         augment=False,
+        reader_scores=val_scores,
     )
 
     train_loader = DataLoader(
@@ -476,19 +865,32 @@ def run_pilot(epochs, threads, device_name="cpu"):
         num_workers=0,
     )
 
-    model = CTGCNN().to(device)
+    model = CTGCNN(
+        use_reader_score=scenario == "B"
+    ).to(device)
 
     print(f"\n--- CNN {device_name.upper()} PILOT ---")
 
+    print("Scenario:", scenario)
+    print("Reader:", reader or "NONE")
+    print("Target:", target)
     print("Device:", device)
     print("Threads:", threads)
     print("Training samples:", len(train))
     print("Validation samples:", len(validation))
+    print("Ablation:", ablation or "legacy")
     print("Training shape:", X_train.shape)
     print("Validation shape:", X_val.shape)
     print("Maximum epochs:", epochs)
     print("Batch size:", BATCH_SIZE)
     print("Normalization:", normalizer.settings())
+
+    if reader_normalizer is not None:
+
+        print(
+            "Reader normalization:",
+            reader_normalizer.settings(),
+        )
 
     start = perf_counter()
 
@@ -511,6 +913,13 @@ def run_pilot(epochs, threads, device_name="cpu"):
     )
 
     predict_seconds = perf_counter() - start
+
+    np.testing.assert_allclose(
+        target,
+        y_val.to_numpy(dtype=np.float32),
+        rtol=1e-6,
+        atol=1e-6,
+    )
 
     config = json.loads(
         CONFIG_PATH.read_text()
@@ -568,6 +977,141 @@ def run_pilot(epochs, threads, device_name="cpu"):
 # --------------------------------------------------
 
 
+def cnn_checkpoint_identity(manifest):
+    """Fingerprint immutable experiment metadata."""
+
+    import hashlib
+
+    fields = (
+        "schema_version",
+        "stage",
+        "scenario",
+        "model",
+        "target",
+        "environment",
+        "cross_validation",
+        "settings",
+        "inputs",
+    )
+
+    payload = {
+        field: manifest[field]
+        for field in fields
+    }
+
+    payload["reader"] = manifest.get("reader", "")
+    payload["git_commit"] = manifest["git"]["commit"]
+
+    encoded = json.dumps(
+        payload,
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    ).encode("utf-8")
+
+    return hashlib.sha256(encoded).hexdigest()
+
+def validate_cnn_checkpoint_identity(
+    output_path,
+    repeat,
+    outer_fold,
+    identity,
+):
+    """Reject completed checkpoints from another experiment."""
+
+    if __package__:
+        from .experiment_utils import fold_directory
+    else:
+        from experiment_utils import fold_directory
+
+    marker = fold_directory(
+        output_path,
+        repeat,
+        outer_fold,
+    ) / "completed.json"
+
+    if not marker.exists():
+        return
+
+    metadata = json.loads(marker.read_text())
+
+    if metadata.get("experiment_identity") != identity:
+        raise ValueError(
+            f"CNN checkpoint experiment identity mismatch: {marker}"
+        )
+
+def save_cnn_ablation_checkpoint(
+    output_path,
+    repeat,
+    outer_fold,
+    tables,
+    identity,
+):
+    """Write checkpoint data before its atomic completion marker."""
+
+    if __package__:
+        from .experiment_utils import (
+            fold_directory,
+            atomic_write_csv,
+            atomic_write_json,
+            sha256_file,
+            utc_now,
+        )
+    else:
+        from experiment_utils import (
+            fold_directory,
+            atomic_write_csv,
+            atomic_write_json,
+            sha256_file,
+            utc_now,
+        )
+
+    directory = fold_directory(
+        output_path,
+        repeat,
+        outer_fold,
+    )
+
+    directory.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    marker = directory / "completed.json"
+
+    if marker.exists():
+        raise FileExistsError(
+            f"Checkpoint already exists: {directory}"
+        )
+
+    files = {}
+
+    for name, table in tables.items():
+
+        file_path = directory / name
+
+        atomic_write_csv(file_path, table)
+
+        files[name] = {
+            "sha256": sha256_file(file_path),
+            "rows": len(table),
+        }
+
+    atomic_write_json(
+        marker,
+        {
+            "repeat": int(repeat),
+            "outer_fold": int(outer_fold),
+            "status": "completed",
+            "completed_at": utc_now(),
+            "experiment_identity": identity,
+            "files": files,
+        },
+    )
+
+    return directory
+
+
 def run_nested_cv(
     epochs,
     threads,
@@ -575,7 +1119,18 @@ def run_nested_cv(
     synthetic_inputs=None,
     output_path=None,
     resume=False,
+    *,
+    scenario="A",
+    reader="",
+    target="D_SD",
+    ablation=None,
 ):
+
+    validate_cnn_scenario(
+        scenario,
+        reader,
+        target,
+    )
 
     torch.set_num_threads(threads)
 
@@ -585,17 +1140,60 @@ def run_nested_cv(
         if not torch.backends.mps.is_available():
             raise RuntimeError("MPS is not available")
 
+    reader_scores = None
+
     if synthetic_inputs is None:
 
-        verify_input_hashes()
+        raw, sequence_ids, y, folds, reader_scores = (
+            load_cnn_scenario_inputs(
+                scenario=scenario,
+                reader=reader,
+                target=target,
+            )
+        )
 
-        _, y, folds = load_modeling_inputs()
+    elif scenario == "A":
 
-        raw, sequence_ids = load_raw_signals()
+        raw, sequence_ids, y, folds = synthetic_inputs
 
     else:
 
-        raw, sequence_ids, y, folds = synthetic_inputs
+        if len(synthetic_inputs) != 5:
+            raise ValueError(
+                "Scenario B synthetic inputs require reader scores"
+            )
+
+        (
+            raw,
+            sequence_ids,
+            y,
+            folds,
+            reader_scores,
+        ) = synthetic_inputs
+
+    if scenario == "B":
+
+        if not isinstance(reader_scores, pd.Series):
+            raise ValueError(
+                "Reader scores must be an indexed Series"
+            )
+
+        if not reader_scores.index.is_unique:
+            raise ValueError(
+                "Duplicate reader score identifiers"
+            )
+
+        if set(reader_scores.index) != set(y.index):
+            raise ValueError(
+                "Reader score identifiers mismatch"
+            )
+
+        if not np.isfinite(reader_scores.to_numpy()).all():
+            raise ValueError(
+                "Non-finite reader scores"
+            )
+
+        reader_scores = reader_scores.loc[y.index]
 
     assert set(sequence_ids) == set(y.index)
 
@@ -634,10 +1232,37 @@ def run_nested_cv(
     if resume and not persistent:
         raise ValueError("Resume requires output storage")
 
+    ablation_settings = {}
+
+    if ablation is not None:
+
+        ablation_settings, expected_output = (
+            cnn_ablation_contract(
+                ablation, scenario, reader, target
+            )
+        )
+
+        if output_path is None:
+            output_path = expected_output
+
+        elif Path(output_path).name != expected_output.name:
+            raise ValueError(
+                "CNN ablation output identity mismatch"
+            )
+
     if output_path is None:
-        output_path = OUTPUT_PATH
+
+        if scenario == "A":
+            output_path = OUTPUT_PATH
+
+        else:
+            output_path = OUTPUT_PATH.parent / (
+                f"cnn_B_{reader}"
+            )
 
     output_path = Path(output_path)
+
+    checkpoint_identity = None
 
     if persistent:
 
@@ -668,7 +1293,16 @@ def run_nested_cv(
             "epoch_selection": "median_inner_best",
             "afm_representation": "availability_mask",
             "synthetic_test": synthetic_inputs is not None,
+            **ablation_settings,
         }
+
+        if scenario == "B":
+
+            settings.update({
+                "known_reader_input": True,
+                "reader_score_normalization": "train_only_zscore",
+                "reader_score_fusion": "after_global_pooling",
+            })
 
         if synthetic_inputs is not None:
 
@@ -694,6 +1328,16 @@ def run_nested_cv(
                 folds.to_csv(index=False).encode()
             )
 
+            if reader_scores is not None:
+
+                values = np.ascontiguousarray(
+                    reader_scores.loc[y.index].to_numpy()
+                )
+
+                digest.update(str(values.shape).encode())
+                digest.update(str(values.dtype).encode())
+                digest.update(values.tobytes())
+
             settings["synthetic_sha256"] = (
                 digest.hexdigest()
             )
@@ -703,6 +1347,9 @@ def run_nested_cv(
             model=MODEL_NAME,
             settings=settings,
             input_paths=input_paths,
+            scenario=scenario,
+            reader=reader,
+            target=target,
         )
 
         manifest = initialize_experiment(
@@ -710,6 +1357,11 @@ def run_nested_cv(
             manifest,
             resume=resume,
         )
+
+        if ablation is not None:
+            checkpoint_identity = cnn_checkpoint_identity(
+                manifest
+            )
 
         manifest["status"] = "running"
 
@@ -726,7 +1378,7 @@ def run_nested_cv(
         .copy()
     )
 
-    targets["D_SD"] = targets["sequence_id"].map(y)
+    targets[target] = targets["sequence_id"].map(y)
 
     group_lookup = targets.set_index(
         "sequence_id"
@@ -737,13 +1389,19 @@ def run_nested_cv(
     normalization_records = []
     inner_records = []
 
-    def make_loader(X, labels, training):
+    def make_loader(
+        X,
+        labels,
+        training,
+        scores=None,
+    ):
 
         return DataLoader(
             CTGDataset(
                 X,
                 labels,
                 augment=training,
+                reader_scores=scores,
             ),
             batch_size=BATCH_SIZE,
             shuffle=training,
@@ -755,8 +1413,8 @@ def run_nested_cv(
         started = perf_counter()
 
         metadata = {
-            "scenario": "A",
-            "reader": "",
+            "scenario": scenario,
+            "reader": reader,
             "model": MODEL_NAME,
             "repeat": fold.repeat,
             "outer_fold": fold.outer_fold,
@@ -796,19 +1454,49 @@ def run_nested_cv(
                 )
             )
 
+            X_train = prepare_cnn_ablation_signals(
+                X_train, ablation
+            )
+
+            X_val = prepare_cnn_ablation_signals(
+                X_val, ablation
+            )
+
+            train_scores = None
+            val_scores = None
+            reader_settings = {}
+
+            if reader_scores is not None:
+
+                reader_normalizer = ReaderScoreNormalizer()
+
+                train_scores = reader_normalizer.fit_transform(
+                    reader_scores.loc[train.index].to_numpy()
+                )
+
+                val_scores = reader_normalizer.transform(
+                    reader_scores.loc[validation.index].to_numpy()
+                )
+
+                reader_settings = reader_normalizer.settings()
+
             train_loader = make_loader(
                 X_train,
                 fold.train_y.loc[train.index],
                 True,
+                scores=train_scores,
             )
 
             val_loader = make_loader(
                 X_val,
                 fold.train_y.loc[validation.index],
                 False,
+                scores=val_scores,
             )
 
-            model = CTGCNN().to(device)
+            model = CTGCNN(
+                use_reader_score=scenario == "B"
+            ).to(device)
 
             history, best_epoch, best_mae = fit_model(
                 model,
@@ -835,6 +1523,7 @@ def run_nested_cv(
                 "phase": "inner",
                 "inner_fold": inner_fold,
                 **normalizer.settings(),
+                **reader_settings,
             })
 
             for row in history:
@@ -869,13 +1558,36 @@ def run_nested_cv(
             )
         )
 
+        X_train = prepare_cnn_ablation_signals(
+            X_train, ablation
+        )
+
+        train_scores = None
+        reader_normalizer = None
+        reader_settings = {}
+
+        if reader_scores is not None:
+
+            reader_normalizer = ReaderScoreNormalizer()
+
+            train_scores = reader_normalizer.fit_transform(
+                reader_scores.loc[
+                    fold.train_y.index
+                ].to_numpy()
+            )
+
+            reader_settings = reader_normalizer.settings()
+
         train_loader = make_loader(
             X_train,
             fold.train_y,
             True,
+            scores=train_scores,
         )
 
-        model = CTGCNN().to(device)
+        model = CTGCNN(
+            use_reader_score=scenario == "B"
+        ).to(device)
 
         criterion = nn.HuberLoss(delta=1.0)
 
@@ -911,6 +1623,7 @@ def run_nested_cv(
             "phase": "outer_refit",
             "inner_fold": None,
             **normalizer.settings(),
+            **reader_settings,
         })
 
         # Outer test: inference only.
@@ -923,10 +1636,25 @@ def run_nested_cv(
             )
         )
 
+        X_test = prepare_cnn_ablation_signals(
+            X_test, ablation
+        )
+
+        test_scores = None
+
+        if reader_normalizer is not None:
+
+            test_scores = reader_normalizer.transform(
+                reader_scores.loc[
+                    fold.test_ids
+                ].to_numpy()
+            )
+
         test_loader = make_loader(
             X_test,
             np.zeros(len(fold.test_ids)),
             False,
+            scores=test_scores,
         )
 
         prediction, _ = predict(
@@ -941,7 +1669,7 @@ def run_nested_cv(
 
         settings_records.append({
             **metadata,
-            "target": "D_SD",
+            "target": target,
             "selected_epochs": selected_epochs,
             "inner_best_epochs": json.dumps(best_epochs),
             "inner_mae": float(np.mean(best_losses)),
@@ -989,13 +1717,23 @@ def run_nested_cv(
         checkpoint = None
 
         if persistent:
+
+            validate_cnn_checkpoint_identity(
+                output_path,
+                repeat,
+                outer_fold,
+                checkpoint_identity,
+            )
+
             checkpoint = load_fold_checkpoint(
                 output_path,
                 repeat,
                 outer_fold,
             )
 
-        if checkpoint is not None:
+        checkpoint_loaded = checkpoint is not None
+
+        if checkpoint_loaded:
 
             print(
                 f"Repeat {repeat}, Outer {outer_fold}: "
@@ -1015,9 +1753,9 @@ def run_nested_cv(
                 targets,
                 fit_fold,
                 model=MODEL_NAME,
-                scenario="A",
-                reader="",
-                target="D_SD",
+                scenario=scenario,
+                reader=reader,
+                target=target,
                 high_quantile=config["high_quantile"],
                 only_folds={(repeat, outer_fold)},
             )
@@ -1051,21 +1789,6 @@ def run_nested_cv(
                 ),
             }
 
-            if persistent:
-
-                save_fold_checkpoint(
-                    output_path,
-                    repeat,
-                    outer_fold,
-                    checkpoint,
-                )
-
-                print(
-                    f"Repeat {repeat}, Outer {outer_fold}: "
-                    "checkpoint saved",
-                    flush=True,
-                )
-
         if set(checkpoint) != set(all_tables):
             raise ValueError(
                 "Checkpoint table schema mismatch"
@@ -1095,7 +1818,52 @@ def run_nested_cv(
             assert table["repeat"].eq(repeat).all()
             assert table["outer_fold"].eq(outer_fold).all()
 
+            assert table["scenario"].eq(scenario).all(), (
+                f"Checkpoint scenario mismatch: {name}"
+            )
+
+            assert table["reader"].fillna("").eq(reader).all(), (
+                f"Checkpoint reader mismatch: {name}"
+            )
+
+            assert table["model"].eq(MODEL_NAME).all(), (
+                f"Checkpoint model mismatch: {name}"
+            )
+
+            if "target" in table.columns:
+
+                assert table["target"].eq(target).all(), (
+                    f"Checkpoint target mismatch: {name}"
+                )
+
             all_tables[name].append(table)
+
+        if persistent and not checkpoint_loaded:
+
+            if checkpoint_identity is None:
+
+                save_fold_checkpoint(
+                    output_path,
+                    repeat,
+                    outer_fold,
+                    checkpoint,
+                )
+
+            else:
+
+                save_cnn_ablation_checkpoint(
+                    output_path,
+                    repeat,
+                    outer_fold,
+                    checkpoint,
+                    checkpoint_identity,
+                )
+
+            print(
+                f"Repeat {repeat}, Outer {outer_fold}: "
+                "checkpoint saved",
+                flush=True,
+            )
 
         if persistent:
 
@@ -1224,6 +1992,24 @@ def main():
 
     parser = argparse.ArgumentParser()
 
+    parser.add_argument(
+        "--scenario",
+        choices=["A", "B"],
+        default="A",
+    )
+
+    parser.add_argument(
+        "--reader",
+        choices=READERS,
+        default=None,
+    )
+
+    parser.add_argument(
+        "--ablation",
+        choices=["fhr_only", "fhr_ua", "full"],
+        default=None,
+    )
+
     mode = parser.add_mutually_exclusive_group(
         required=True
     )
@@ -1278,6 +2064,55 @@ def main():
 
     args = parser.parse_args()
 
+    scenario = args.scenario
+    reader = args.reader or ""
+
+    if scenario == "A" and reader:
+        parser.error(
+            "--reader is only valid for Scenario B"
+        )
+
+    if scenario == "B" and not reader:
+        parser.error(
+            "Scenario B requires --reader"
+        )
+
+    target = (
+        "D_SD"
+        if scenario == "A"
+        else f"D_B_{reader}"
+    )
+
+    validate_cnn_scenario(
+        scenario,
+        reader,
+        target,
+    )
+
+    scenario_kwargs = {}
+
+    if scenario == "B":
+
+        scenario_kwargs = {
+            "scenario": scenario,
+            "reader": reader,
+            "target": target,
+        }
+
+    if args.ablation is not None:
+
+        _, expected_output = cnn_ablation_contract(
+            args.ablation, scenario, reader, target
+        )
+
+        if (
+            args.output is not None
+            and args.output.name != expected_output.name
+        ):
+            parser.error(
+                "CNN ablation output identity mismatch"
+            )
+
     if args.resume and not args.full:
         parser.error("--resume requires --full")
 
@@ -1294,20 +2129,30 @@ def main():
 
     if args.check_only:
 
-        check_model()
+        if args.ablation is not None:
+            scenario_kwargs["ablation"] = args.ablation
+
+        check_model(**scenario_kwargs)
 
     elif args.pilot:
+
+        if args.ablation is not None:
+            scenario_kwargs["ablation"] = args.ablation
 
         run_pilot(
             args.epochs,
             args.threads,
             args.device,
+            **scenario_kwargs,
         )
 
 
     elif args.full:
 
-        extra = {}
+        extra = dict(scenario_kwargs)
+
+        if args.ablation is not None:
+            extra["ablation"] = args.ablation
 
         if args.output is not None:
             extra["output_path"] = args.output

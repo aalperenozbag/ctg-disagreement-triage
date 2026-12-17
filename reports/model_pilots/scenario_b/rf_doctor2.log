@@ -1,0 +1,31 @@
+
+--- INPUT CHECKSUM VALIDATION ---
+workbook: PASS
+folds: PASS (line-ending equivalent)
+targets: PASS (line-ending equivalent)
+features: PASS
+config: PASS
+Scenario: B
+Reader: doctor2
+Target: D_B_doctor2
+Output: /Users/ceydanur/Downloads/ctg-scenario-b/results/stage-7/random_forest_B_doctor2
+
+--- RANDOM FOREST CPU PILOT ---
+Training samples: 1894
+Validation samples: 852
+Input features: 91
+Threads: 4
+Parameters: {'n_estimators': 300, 'max_depth': 8, 'min_samples_leaf': 5}
+
+--- PILOT RESULTS ---
+Selected features: 87
+Removed features: 4
+Removed columns: ['fhr_processed_outlier_ratio', 'fhr_brady_runs_ge600s', 'afm_std', 'afm_is_constant']
+Fit seconds: 3.9788
+Predict seconds: 0.0409
+mae: 0.829439
+rmse: 1.195077
+spearman: 0.961547
+pr_auc_ap: 0.894460
+Outer test used: NO
+RANDOM FOREST PILOT: COMPLETE

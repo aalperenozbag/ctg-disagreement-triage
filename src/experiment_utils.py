@@ -83,11 +83,40 @@ def atomic_write_csv(path, table):
             os.unlink(temporary)
 
 
-def build_manifest(root, model, settings, input_paths):
+def build_manifest(
+    root,
+    model,
+    settings,
+    input_paths,
+    *,
+    scenario="A",
+    reader="",
+    target="D_SD",
+):
 
     import platform
     import subprocess
     from importlib.metadata import version
+
+    if scenario == "A":
+        if reader != "" or target != "D_SD":
+            raise ValueError(
+                "Scenario A requires an empty reader and D_SD"
+            )
+
+    elif scenario == "B":
+        if reader not in ("doctor1", "doctor2", "doctor3"):
+            raise ValueError(
+                "Scenario B requires a valid first reader"
+            )
+
+        if target != f"D_B_{reader}":
+            raise ValueError(
+                "Scenario B target must match its first reader"
+            )
+
+    else:
+        raise ValueError(f"Invalid scenario: {scenario}")
 
     root = Path(root).resolve()
 
@@ -110,9 +139,10 @@ def build_manifest(root, model, settings, input_paths):
     return {
         "schema_version": 1,
         "stage": 7,
-        "scenario": "A",
+        "scenario": scenario,
+        "reader": reader,
         "model": model,
-        "target": "D_SD",
+        "target": target,
         "status": "initialized",
         "created_at": utc_now(),
 
@@ -293,6 +323,41 @@ def validate_resume_manifest(saved, current):
             raise ValueError(
                 f"Resume manifest mismatch: {field}"
             )
+
+    for manifest in (saved, current):
+
+        scenario = manifest["scenario"]
+        reader = manifest.get("reader", "")
+        target = manifest["target"]
+
+        if scenario == "A":
+            if reader != "" or target != "D_SD":
+                raise ValueError(
+                    "Invalid Scenario A manifest"
+                )
+
+        elif scenario == "B":
+            if reader not in (
+                "doctor1", "doctor2", "doctor3"
+            ):
+                raise ValueError(
+                    "Missing or invalid Scenario B reader"
+                )
+
+            if target != f"D_B_{reader}":
+                raise ValueError(
+                    "Scenario B manifest target mismatch"
+                )
+
+        else:
+            raise ValueError(
+                "Invalid manifest scenario"
+            )
+
+    if saved.get("reader", "") != current.get("reader", ""):
+        raise ValueError(
+            "Resume manifest mismatch: reader"
+        )
 
     if saved["git"]["commit"] != current["git"]["commit"]:
         raise ValueError(
