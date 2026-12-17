@@ -240,6 +240,214 @@ def run_pilot(X, y, folds, threads):
     print("RANDOM FOREST PILOT: COMPLETE")
 
 
+
+def prepare_rf_ablation_inputs(
+    X,
+    y,
+    *,
+    ablation=None,
+    scenario="A",
+    reader="",
+    target="D_SD",
+):
+    """Prepare RF features for an explicit channel condition."""
+
+    if ablation is None:
+        return X
+
+    if __package__:
+        from .channel_ablation import (
+            validate_experiment_identity,
+            select_ablation_features,
+        )
+    else:
+        from channel_ablation import (
+            validate_experiment_identity,
+            select_ablation_features,
+        )
+
+    validate_experiment_identity(
+        MODEL_NAME,
+        ablation,
+        scenario,
+        reader,
+        target,
+    )
+
+    if not isinstance(X, pd.DataFrame):
+        raise ValueError("Expected feature DataFrame")
+
+    if not isinstance(y, pd.Series):
+        raise ValueError("Expected target Series")
+
+    if not X.index.equals(y.index):
+        raise ValueError("Feature-target alignment mismatch")
+
+    if y.name != target:
+        raise ValueError("Target name mismatch")
+
+    if not pd.api.types.is_numeric_dtype(y.dtype):
+        raise ValueError("Non-numeric target")
+
+    if not np.isfinite(
+        y.to_numpy(dtype=float)
+    ).all():
+        raise ValueError("Non-finite targets")
+
+    selected = select_ablation_features(
+        X,
+        ablation,
+        scenario,
+    )
+
+    # Preserve the original modeling input order.
+    selected_order = [
+        column
+        for column in X.columns
+        if column in selected.columns
+    ]
+
+    return selected.loc[:, selected_order]
+
+
+
+def rf_checkpoint_identity(manifest):
+    """Fingerprint immutable experiment metadata."""
+
+    import hashlib
+
+    fields = (
+        "schema_version",
+        "stage",
+        "scenario",
+        "model",
+        "target",
+        "environment",
+        "cross_validation",
+        "settings",
+        "inputs",
+    )
+
+    payload = {
+        field: manifest[field]
+        for field in fields
+    }
+
+    payload["reader"] = manifest.get("reader", "")
+    payload["git_commit"] = manifest["git"]["commit"]
+
+    encoded = json.dumps(
+        payload,
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    ).encode("utf-8")
+
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def validate_rf_checkpoint_identity(
+    output_path,
+    repeat,
+    outer_fold,
+    identity,
+):
+    """Reject completed checkpoints from another experiment."""
+
+    if __package__:
+        from .experiment_utils import fold_directory
+    else:
+        from experiment_utils import fold_directory
+
+    marker = fold_directory(
+        output_path,
+        repeat,
+        outer_fold,
+    ) / "completed.json"
+
+    if not marker.exists():
+        return
+
+    metadata = json.loads(marker.read_text())
+
+    if metadata.get("experiment_identity") != identity:
+        raise ValueError(
+            f"RF checkpoint experiment identity mismatch: {marker}"
+        )
+
+
+def save_rf_ablation_checkpoint(
+    output_path,
+    repeat,
+    outer_fold,
+    tables,
+    identity,
+):
+    """Write checkpoint data before its atomic completion marker."""
+
+    if __package__:
+        from .experiment_utils import (
+            fold_directory,
+            atomic_write_csv,
+            atomic_write_json,
+            sha256_file,
+            utc_now,
+        )
+    else:
+        from experiment_utils import (
+            fold_directory,
+            atomic_write_csv,
+            atomic_write_json,
+            sha256_file,
+            utc_now,
+        )
+
+    directory = fold_directory(
+        output_path,
+        repeat,
+        outer_fold,
+    )
+
+    directory.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    marker = directory / "completed.json"
+
+    if marker.exists():
+        raise FileExistsError(
+            f"Checkpoint already exists: {directory}"
+        )
+
+    files = {}
+
+    for name, table in tables.items():
+
+        file_path = directory / name
+
+        atomic_write_csv(file_path, table)
+
+        files[name] = {
+            "sha256": sha256_file(file_path),
+            "rows": len(table),
+        }
+
+    atomic_write_json(
+        marker,
+        {
+            "repeat": int(repeat),
+            "outer_fold": int(outer_fold),
+            "status": "completed",
+            "completed_at": utc_now(),
+            "experiment_identity": identity,
+            "files": files,
+        },
+    )
+
+    return directory
+
+
 def run_nested_cv(
     X, y, folds, threads, grid,
     output_path=None,
@@ -248,6 +456,7 @@ def run_nested_cv(
     scenario="A",
     reader="",
     target="D_SD",
+    ablation=None,
 ):
 
     if __package__:
@@ -301,6 +510,61 @@ def run_nested_cv(
     else:
         raise ValueError(f"Invalid scenario: {scenario}")
 
+    ablation_settings = {}
+
+    if ablation is not None:
+
+        if __package__:
+            from .channel_ablation import (
+                ablation_manifest_settings,
+                ablation_output_path,
+            )
+        else:
+            from channel_ablation import (
+                ablation_manifest_settings,
+                ablation_output_path,
+            )
+
+        X = prepare_rf_ablation_inputs(
+            X,
+            y,
+            ablation=ablation,
+            scenario=scenario,
+            reader=reader,
+            target=target,
+        )
+
+        ablation_settings = ablation_manifest_settings(
+            MODEL_NAME,
+            ablation,
+            scenario,
+            reader,
+            target,
+        )
+
+        if ablation_settings["feature_count"] != X.shape[1]:
+            raise ValueError("Ablation feature count mismatch")
+
+        if ablation_settings["feature_columns"] != list(X.columns):
+            raise ValueError("Ablation feature order mismatch")
+
+        expected_output = ablation_output_path(
+            MODEL_NAME,
+            ablation,
+            scenario,
+            reader,
+            target,
+        )
+
+        if output_path is None:
+            output_path = expected_output
+
+        elif Path(output_path).name != expected_output.name:
+            raise ValueError(
+                "Ablation output directory must match "
+                f"experiment identity: {expected_output.name}"
+            )
+
     if output_path is None:
         output_path = (
             OUTPUT_PATH
@@ -348,6 +612,7 @@ def run_nested_cv(
             "selection_metric": "inner_mae",
             "imputation": "median",
             "variance_threshold": 0.0,
+            **ablation_settings,
         },
         input_paths=input_paths,
     )
@@ -356,6 +621,12 @@ def run_nested_cv(
         output_path,
         manifest,
         resume=resume,
+    )
+
+    checkpoint_identity = (
+        rf_checkpoint_identity(manifest)
+        if ablation is not None
+        else None
     )
 
     manifest["status"] = "running"
@@ -490,6 +761,13 @@ def run_nested_cv(
 
     for repeat, outer_fold in fold_pairs:
 
+        validate_rf_checkpoint_identity(
+            output_path,
+            repeat,
+            outer_fold,
+            checkpoint_identity,
+        )
+
         checkpoint = load_fold_checkpoint(
             output_path,
             repeat,
@@ -548,12 +826,24 @@ def run_nested_cv(
                 ),
             }
 
-            save_fold_checkpoint(
-                output_path,
-                repeat,
-                outer_fold,
-                checkpoint,
-            )
+            if checkpoint_identity is None:
+
+                save_fold_checkpoint(
+                    output_path,
+                    repeat,
+                    outer_fold,
+                    checkpoint,
+                )
+
+            else:
+
+                save_rf_ablation_checkpoint(
+                    output_path,
+                    repeat,
+                    outer_fold,
+                    checkpoint,
+                    checkpoint_identity,
+                )
 
             print(
                 f"Repeat {repeat}, Outer {outer_fold}: "
@@ -682,6 +972,13 @@ def main():
         default=4,
     )
 
+    parser.add_argument(
+        "--ablation",
+        choices=("fhr_only", "fhr_ua", "full"),
+        default=None,
+        help="Optional channel ablation condition",
+    )
+
     mode = parser.add_mutually_exclusive_group(
         required=True
     )
@@ -753,6 +1050,30 @@ def main():
 
     output_path = args.output
 
+    if args.ablation is not None:
+
+        if __package__:
+            from .channel_ablation import ablation_output_path
+        else:
+            from channel_ablation import ablation_output_path
+
+        expected_output = ablation_output_path(
+            MODEL_NAME,
+            args.ablation,
+            scenario,
+            reader,
+            target,
+        )
+
+        if output_path is None:
+            output_path = expected_output
+
+        elif output_path.name != expected_output.name:
+            parser.error(
+                "Ablation output directory must match "
+                f"experiment identity: {expected_output.name}"
+            )
+
     if output_path is None:
         output_path = (
             OUTPUT_PATH
@@ -764,6 +1085,21 @@ def main():
     print("Reader:", reader or "(none)")
     print("Target:", target)
     print("Output:", output_path)
+
+    if args.ablation is not None:
+
+        print("Ablation:", args.ablation)
+
+        if args.check_only or args.pilot:
+
+            X = prepare_rf_ablation_inputs(
+                X,
+                y,
+                ablation=args.ablation,
+                scenario=scenario,
+                reader=reader,
+                target=target,
+            )
 
     if args.check_only:
 
@@ -799,6 +1135,11 @@ def main():
             scenario=scenario,
             reader=reader,
             target=target,
+            **(
+                {"ablation": args.ablation}
+                if args.ablation is not None
+                else {}
+            ),
         )
 
 

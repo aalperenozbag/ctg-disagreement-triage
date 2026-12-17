@@ -1,0 +1,5 @@
+scenario,reader,model,repeat,outer_fold,seed,phase,inner_fold,fhr_mean,fhr_std,ua_mean,ua_std,afm_representation,missing_fill_after_normalization,known_reader_score_mean,known_reader_score_std,known_reader_score_normalization
+B,doctor1,CNN,3,5,44,inner,1.0,139.0030059814453,14.220698356628418,24.40323829650879,16.84352684020996,availability_mask,0.0,73.94143236074271,5.317752368814762,train_only_zscore
+B,doctor1,CNN,3,5,44,inner,2.0,138.9025421142578,14.235971450805664,23.676326751708984,15.131563186645508,availability_mask,0.0,74.04216981132073,5.1576308194050995,train_only_zscore
+B,doctor1,CNN,3,5,44,inner,3.0,139.30975341796875,14.133512496948242,23.55360221862793,14.994783401489258,availability_mask,0.0,74.08093278463649,5.1092193178612035,train_only_zscore
+B,doctor1,CNN,3,5,44,outer_refit,,139.0770721435547,14.196279525756836,23.8537654876709,15.629175186157227,availability_mask,0.0,74.0251937984496,5.190333233133426,train_only_zscore

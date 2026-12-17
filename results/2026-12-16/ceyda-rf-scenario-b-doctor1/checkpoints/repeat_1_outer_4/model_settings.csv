@@ -1,0 +1,2 @@
+scenario,reader,model,repeat,outer_fold,seed,target,trees,inner_mae,settings,selected_features,adapter_seconds
+B,doctor1,RF,1,4,42,D_B_doctor1,500,0.487161360450941,"{""n_estimators"": 500, ""max_depth"": null, ""min_samples_leaf"": 1}",87,147.69134212500649

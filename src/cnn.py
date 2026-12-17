@@ -592,6 +592,7 @@ def check_model(
     scenario="A",
     reader="",
     target="D_SD",
+    ablation=None,
 ):
 
     validate_cnn_scenario(
@@ -599,6 +600,16 @@ def check_model(
         reader,
         target,
     )
+
+    if ablation is not None:
+
+        settings, output = cnn_ablation_contract(
+            ablation, scenario, reader, target
+        )
+
+        print("Ablation:", ablation)
+        print("Channel mask:", settings["channel_mask"])
+        print("Output identity:", output.name)
 
     print("Scenario:", scenario)
     print("Reader:", reader or "NONE")
@@ -617,6 +628,41 @@ def check_model(
         for length in (1024, 900):
 
             x = torch.randn(4, 3, length)
+
+            if ablation is not None:
+
+                x[:, 2, :] = torch.randint(
+                    0, 2, (4, length)
+                ).float()
+
+                original_x = x.numpy().copy()
+
+                masked = prepare_cnn_ablation_signals(
+                    original_x, ablation
+                )
+
+                for channel, active in enumerate(
+                    settings["channel_mask"]
+                ):
+
+                    if active:
+
+                        assert np.array_equal(
+                            masked[:, channel, :],
+                            original_x[:, channel, :],
+                        )
+
+                    else:
+
+                        assert np.all(
+                            masked[:, channel, :] == 0
+                        )
+
+                x = torch.as_tensor(masked)
+
+                print(
+                    f"Channel masking ({length}): PASS"
+                )
 
             if scenario == "B":
 
@@ -660,6 +706,47 @@ def check_model(
 # CPU PILOT
 # --------------------------------------------------
 
+
+def prepare_cnn_ablation_signals(X, ablation=None):
+
+    if ablation is None:
+        return X
+
+    if __package__:
+        from .channel_ablation import mask_normalized_signals
+    else:
+        from channel_ablation import mask_normalized_signals
+
+    return mask_normalized_signals(X, ablation)
+
+
+def cnn_ablation_contract(
+    ablation, scenario, reader, target
+):
+
+    if __package__:
+        from .channel_ablation import (
+            ablation_manifest_settings,
+            ablation_output_path,
+        )
+    else:
+        from channel_ablation import (
+            ablation_manifest_settings,
+            ablation_output_path,
+        )
+
+    return (
+        ablation_manifest_settings(
+            MODEL_NAME, ablation,
+            scenario, reader, target,
+        ),
+        ablation_output_path(
+            MODEL_NAME, ablation,
+            scenario, reader, target,
+        ),
+    )
+
+
 def run_pilot(
     epochs,
     threads,
@@ -668,6 +755,7 @@ def run_pilot(
     scenario="A",
     reader="",
     target="D_SD",
+    ablation=None,
 ):
 
     torch.set_num_threads(threads)
@@ -720,6 +808,14 @@ def run_pilot(
 
     X_val = normalizer.transform(
         X_val_raw
+    )
+
+    X_train = prepare_cnn_ablation_signals(
+        X_train, ablation
+    )
+
+    X_val = prepare_cnn_ablation_signals(
+        X_val, ablation
     )
 
     y_train = y.loc[train.index]
@@ -782,6 +878,7 @@ def run_pilot(
     print("Threads:", threads)
     print("Training samples:", len(train))
     print("Validation samples:", len(validation))
+    print("Ablation:", ablation or "legacy")
     print("Training shape:", X_train.shape)
     print("Validation shape:", X_val.shape)
     print("Maximum epochs:", epochs)
@@ -880,6 +977,141 @@ def run_pilot(
 # --------------------------------------------------
 
 
+def cnn_checkpoint_identity(manifest):
+    """Fingerprint immutable experiment metadata."""
+
+    import hashlib
+
+    fields = (
+        "schema_version",
+        "stage",
+        "scenario",
+        "model",
+        "target",
+        "environment",
+        "cross_validation",
+        "settings",
+        "inputs",
+    )
+
+    payload = {
+        field: manifest[field]
+        for field in fields
+    }
+
+    payload["reader"] = manifest.get("reader", "")
+    payload["git_commit"] = manifest["git"]["commit"]
+
+    encoded = json.dumps(
+        payload,
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    ).encode("utf-8")
+
+    return hashlib.sha256(encoded).hexdigest()
+
+def validate_cnn_checkpoint_identity(
+    output_path,
+    repeat,
+    outer_fold,
+    identity,
+):
+    """Reject completed checkpoints from another experiment."""
+
+    if __package__:
+        from .experiment_utils import fold_directory
+    else:
+        from experiment_utils import fold_directory
+
+    marker = fold_directory(
+        output_path,
+        repeat,
+        outer_fold,
+    ) / "completed.json"
+
+    if not marker.exists():
+        return
+
+    metadata = json.loads(marker.read_text())
+
+    if metadata.get("experiment_identity") != identity:
+        raise ValueError(
+            f"CNN checkpoint experiment identity mismatch: {marker}"
+        )
+
+def save_cnn_ablation_checkpoint(
+    output_path,
+    repeat,
+    outer_fold,
+    tables,
+    identity,
+):
+    """Write checkpoint data before its atomic completion marker."""
+
+    if __package__:
+        from .experiment_utils import (
+            fold_directory,
+            atomic_write_csv,
+            atomic_write_json,
+            sha256_file,
+            utc_now,
+        )
+    else:
+        from experiment_utils import (
+            fold_directory,
+            atomic_write_csv,
+            atomic_write_json,
+            sha256_file,
+            utc_now,
+        )
+
+    directory = fold_directory(
+        output_path,
+        repeat,
+        outer_fold,
+    )
+
+    directory.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    marker = directory / "completed.json"
+
+    if marker.exists():
+        raise FileExistsError(
+            f"Checkpoint already exists: {directory}"
+        )
+
+    files = {}
+
+    for name, table in tables.items():
+
+        file_path = directory / name
+
+        atomic_write_csv(file_path, table)
+
+        files[name] = {
+            "sha256": sha256_file(file_path),
+            "rows": len(table),
+        }
+
+    atomic_write_json(
+        marker,
+        {
+            "repeat": int(repeat),
+            "outer_fold": int(outer_fold),
+            "status": "completed",
+            "completed_at": utc_now(),
+            "experiment_identity": identity,
+            "files": files,
+        },
+    )
+
+    return directory
+
+
 def run_nested_cv(
     epochs,
     threads,
@@ -891,6 +1123,7 @@ def run_nested_cv(
     scenario="A",
     reader="",
     target="D_SD",
+    ablation=None,
 ):
 
     validate_cnn_scenario(
@@ -999,6 +1232,24 @@ def run_nested_cv(
     if resume and not persistent:
         raise ValueError("Resume requires output storage")
 
+    ablation_settings = {}
+
+    if ablation is not None:
+
+        ablation_settings, expected_output = (
+            cnn_ablation_contract(
+                ablation, scenario, reader, target
+            )
+        )
+
+        if output_path is None:
+            output_path = expected_output
+
+        elif Path(output_path).name != expected_output.name:
+            raise ValueError(
+                "CNN ablation output identity mismatch"
+            )
+
     if output_path is None:
 
         if scenario == "A":
@@ -1010,6 +1261,8 @@ def run_nested_cv(
             )
 
     output_path = Path(output_path)
+
+    checkpoint_identity = None
 
     if persistent:
 
@@ -1040,6 +1293,7 @@ def run_nested_cv(
             "epoch_selection": "median_inner_best",
             "afm_representation": "availability_mask",
             "synthetic_test": synthetic_inputs is not None,
+            **ablation_settings,
         }
 
         if scenario == "B":
@@ -1103,6 +1357,11 @@ def run_nested_cv(
             manifest,
             resume=resume,
         )
+
+        if ablation is not None:
+            checkpoint_identity = cnn_checkpoint_identity(
+                manifest
+            )
 
         manifest["status"] = "running"
 
@@ -1193,6 +1452,14 @@ def run_nested_cv(
                 get_signal_rows(
                     raw, sequence_ids, validation.index
                 )
+            )
+
+            X_train = prepare_cnn_ablation_signals(
+                X_train, ablation
+            )
+
+            X_val = prepare_cnn_ablation_signals(
+                X_val, ablation
             )
 
             train_scores = None
@@ -1291,6 +1558,10 @@ def run_nested_cv(
             )
         )
 
+        X_train = prepare_cnn_ablation_signals(
+            X_train, ablation
+        )
+
         train_scores = None
         reader_normalizer = None
         reader_settings = {}
@@ -1363,6 +1634,10 @@ def run_nested_cv(
                 sequence_ids,
                 fold.test_ids,
             )
+        )
+
+        X_test = prepare_cnn_ablation_signals(
+            X_test, ablation
         )
 
         test_scores = None
@@ -1442,6 +1717,14 @@ def run_nested_cv(
         checkpoint = None
 
         if persistent:
+
+            validate_cnn_checkpoint_identity(
+                output_path,
+                repeat,
+                outer_fold,
+                checkpoint_identity,
+            )
+
             checkpoint = load_fold_checkpoint(
                 output_path,
                 repeat,
@@ -1557,12 +1840,24 @@ def run_nested_cv(
 
         if persistent and not checkpoint_loaded:
 
-            save_fold_checkpoint(
-                output_path,
-                repeat,
-                outer_fold,
-                checkpoint,
-            )
+            if checkpoint_identity is None:
+
+                save_fold_checkpoint(
+                    output_path,
+                    repeat,
+                    outer_fold,
+                    checkpoint,
+                )
+
+            else:
+
+                save_cnn_ablation_checkpoint(
+                    output_path,
+                    repeat,
+                    outer_fold,
+                    checkpoint,
+                    checkpoint_identity,
+                )
 
             print(
                 f"Repeat {repeat}, Outer {outer_fold}: "
@@ -1709,6 +2004,12 @@ def main():
         default=None,
     )
 
+    parser.add_argument(
+        "--ablation",
+        choices=["fhr_only", "fhr_ua", "full"],
+        default=None,
+    )
+
     mode = parser.add_mutually_exclusive_group(
         required=True
     )
@@ -1798,6 +2099,20 @@ def main():
             "target": target,
         }
 
+    if args.ablation is not None:
+
+        _, expected_output = cnn_ablation_contract(
+            args.ablation, scenario, reader, target
+        )
+
+        if (
+            args.output is not None
+            and args.output.name != expected_output.name
+        ):
+            parser.error(
+                "CNN ablation output identity mismatch"
+            )
+
     if args.resume and not args.full:
         parser.error("--resume requires --full")
 
@@ -1814,9 +2129,15 @@ def main():
 
     if args.check_only:
 
+        if args.ablation is not None:
+            scenario_kwargs["ablation"] = args.ablation
+
         check_model(**scenario_kwargs)
 
     elif args.pilot:
+
+        if args.ablation is not None:
+            scenario_kwargs["ablation"] = args.ablation
 
         run_pilot(
             args.epochs,
@@ -1829,6 +2150,9 @@ def main():
     elif args.full:
 
         extra = dict(scenario_kwargs)
+
+        if args.ablation is not None:
+            extra["ablation"] = args.ablation
 
         if args.output is not None:
             extra["output_path"] = args.output

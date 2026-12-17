@@ -1,0 +1,2 @@
+scenario,reader,repeat,outer_fold,model,target,seed,cutoff,train_size,test_size,fit_predict_seconds,mae,rmse,spearman,pr_auc_ap,trees,inner_mae,settings,selected_features,adapter_seconds
+B,doctor3,3,2,RF,D_B_doctor3,44,22.549999999999997,2905,796,150.8158085839823,0.539915326633165,0.867642175365144,0.9883992768707711,0.9728678289034183,500,0.649926944017509,"{""n_estimators"": 500, ""max_depth"": null, ""min_samples_leaf"": 1}",87,150.77492612501374

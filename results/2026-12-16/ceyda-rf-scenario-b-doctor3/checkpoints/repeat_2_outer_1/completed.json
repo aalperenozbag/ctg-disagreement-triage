@@ -1,0 +1,28 @@
+{
+  "completed_at": "2026-12-16T19:42:12.223344+00:00",
+  "files": {
+    "feature_importance.csv": {
+      "rows": 87,
+      "sha256": "817bdf28b38678db766e59b1cb8a2b21adafd85c05507aa1549ed26c73131435"
+    },
+    "fold_metrics.csv": {
+      "rows": 1,
+      "sha256": "5686b3108416e16ae9f93a63a2628c5fbcbb4062cc1f20209f4e9df33169d11b"
+    },
+    "model_settings.csv": {
+      "rows": 1,
+      "sha256": "f8892299e50b6c2009e0e58a05d91658dc29a98602a461830d938373a0eaa10e"
+    },
+    "parameter_search.csv": {
+      "rows": 12,
+      "sha256": "30b830e9853f24ba554e279455f74522d323c26ed3a337fb301323787bfb4099"
+    },
+    "predictions.csv.gz": {
+      "rows": 803,
+      "sha256": "b6474fb8c065afd5eed46720f9601b5125aaa41eb6338f0643c609189c760609"
+    }
+  },
+  "outer_fold": 1,
+  "repeat": 2,
+  "status": "completed"
+}

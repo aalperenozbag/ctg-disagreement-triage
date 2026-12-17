@@ -1,0 +1,4 @@
+scenario,reader,model,repeat,outer_fold,seed,inner_fold,best_epoch,best_mae,train_size,validation_size
+B,doctor2,CNN,2,2,43,1,56,1.7867101430892944,1862,1076
+B,doctor2,CNN,2,2,43,2,51,1.8841099739074707,2043,895
+B,doctor2,CNN,2,2,43,3,64,1.9562807083129883,1971,967
