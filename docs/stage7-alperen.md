@@ -1,13 +1,21 @@
 # Stage 7 decisions and model protocol, 16 December 2026
 
-Alperen reported supervisor approval on 16 December for A as the primary scenario and B as a supplementary experiment. The older feasibility manifest records the earlier pending decision. The following implementation choices are fixed for this run. Confirm the B S1 and S2 definitions before formal budget comparisons.
+Alperen reported supervisor approval on 16 December for A as the primary scenario and B as a supplementary experiment. The older feasibility manifest records the earlier pending decision. The 17 December scoring update below supersedes the original fixed S1 center.
 
 * Use the shared 3 repeats x 5 grouped outer folds, each with 3 grouped inner folds. A predicts D_SD using 90 reviewed signals. B adds only the named first reader and predicts the mean absolute distance of that score from the two other scores. Use the training 80th percentile of the corresponding target in each fold and rotation, including ties. Keep the three B rotations separate and report their unweighted mean.
 * Preselect direct XGBoost for S4. Use the six learning rate and depth pairs in config/feasibility.json, subsample 0.8, up to 500 trees, patience 20. Select minimum mean inner MAE and refit for the median best round. Explain these outer predictions with native TreeSHAP. Never select models on outer results.
-* Predict doctoravg from the same inputs with five XGBoost fits using the fixed K2 recipe (100 trees, depth 3, rate 0.1). Seeds are the repeat seed plus 0 through 4. S1 is minus the absolute distance of their mean from 50. S2 is their sample variance. B includes the known first score as a feature in both controls.
+* Predict doctoravg with five XGBoost fits using the fixed K2 recipe (100 trees, depth 3, rate 0.1). Seeds are the repeat seed plus 0 through 4. S1 and S2 use the same five predictions.
 * S3 uses the mean raw missing percentage over FHR and UA (AFM absence has a separate meaning). S5 uses the sample SD of three predicted scores in A. In B use the mean absolute distance of the other two predictions from the known score. Oracle uses the observed target only for retrospective comparison.
 * For budgets 5, 10, 15, 20, 30 and 50 percent, use `budget_to_k` from `src/budget_metrics.py` for every strategy, including S0. Round down within each outer test fold, with at least one segment. At 10% of 955 segments, select 95. Sort descending, then ascending sequence_id. S0 averages selection over 1,000 independent random permutations per outer test fold. Average metrics across permutations, never rank the mean rank. Recall is undefined with no positives.
 * Use AP for PR-AUC. Single-class AP and constant-score Spearman are undefined. Use 2,000 paired source-group bootstrap draws with seed 42 and percentile 95% intervals. Preserve repeated observations together. Use held-out Logistic probability of D_high for Brier and reliability plots. No test-set recalibration.
+
+## S1 and S2 for the budget comparison, 17 December 2026
+
+For each repeat and outer fold compute the median of the observed `doctoravg` values over that fold's training segments only. Use the same [15 training centers](../results/2026-12-16/alperen-stage7-report/s1_centers.csv) for A and all B rotations because they share the partitions. For each held-out segment, S1 is `-abs(predicted_doctoravg - training_median)`. The ensemble mean closest to the training median ranks first. S2 is the sample variance of the five predictions (ddof 1), ranked highest first.
+
+In A each ensemble member uses only signals. In B each member receives the signals and the one known score for the named reader. All three scores contribute to the training target doctoravg. The other two observed test scores and the observed test average are excluded from both strategies. The known score is already in each model input and receives no further weighting after prediction.
+
+The center changed from 50 to a range of 74.000–74.233 before formal comparisons. We retained the original fits, S2, fold labels and Table 2. To rebuild the derived files from frozen predictions, run `python -m src.refresh_s1 --output .venv/s1-review` with a fresh destination. Use each rotation's `budget_inputs.csv.gz` under `alperen-stage7-report` for the comparison. The training manifest describes the original model fits.
 
 ## Reproduce the handoff
 
