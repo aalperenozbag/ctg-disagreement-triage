@@ -1,6 +1,6 @@
 # Stage 7 decisions and model protocol, 16 December 2026
 
-Alperen reported supervisor approval on 16 December for A as the primary scenario and B as a supplementary experiment. The older feasibility manifest records the earlier pending decision. The following implementation choices are fixed for this run. B control definitions and the probability handoff remain team proposals.
+Alperen reported supervisor approval on 16 December for A as the primary scenario and B as a supplementary experiment. The older feasibility manifest records the earlier pending decision. The following implementation choices are fixed for this run. Confirm the B S1 and S2 definitions before formal budget comparisons.
 
 * Use the shared 3 repeats x 5 grouped outer folds, each with 3 grouped inner folds. A predicts D_SD using 90 reviewed signals. B adds only the named first reader and predicts the mean absolute distance of that score from the two other scores. Use the training 80th percentile of the corresponding target in each fold and rotation, including ties. Keep the three B rotations separate and report their unweighted mean.
 * Preselect direct XGBoost for S4. Use the six learning rate and depth pairs in config/feasibility.json, subsample 0.8, up to 500 trees, patience 20. Select minimum mean inner MAE and refit for the median best round. Explain these outer predictions with native TreeSHAP. Never select models on outer results.
@@ -11,19 +11,17 @@ Alperen reported supervisor approval on 16 December for A as the primary scenari
 
 ## Reproduce the handoff
 
-For the completed Turn 3 table, run `python -m src.stage7_report --turn3 --output .venv/turn3-review` in the project environment with a fresh destination. This reads the tracked Scenario A predictions under `results/2026-12-16/` from `ceyda-rf-scenario-a`, `ceyda-cnn-scenario-a` and `mine-linear-models`. It verifies the submitted fold metrics, rebuilds the A comparison, S5, probabilities and calibration, and needs no local model checkpoints. The [shared table](../results/2026-12-16/alperen-stage7-report/table2.md) also contains separate provisional B sections.
+Run `python -m src.stage7_report --turn4 --output .venv/turn4-review` from the repository root in the project environment with a fresh destination. This rebuilds [Table 2](../results/2026-12-16/alperen-stage7-report/table2.md), coverage, strategy inputs, probabilities and calibration for all rotations using tracked predictions. Use `--turn3` instead for A alone. Neither option requires local model checkpoints. The full command without a turn flag also regenerates TreeSHAP plots from local fits.
+
+The 17 December handoff uses the tracked submissions under `results/2026-12-16/`. The A models come from `ceyda-rf-scenario-a`, `ceyda-cnn-scenario-a` and `mine-linear-models`. For each B reader the report loads `mine-scenario-b/B-doctorN`, `ceyda-rf-scenario-b-doctorN` and `ceyda-cnn-scenario-b-doctorN`. It checks these against the same test keys as `alperen-stage7`. Missing tracked submissions stop the run. The former local linear check directory is no longer used.
 
 The A and B S0 weights were regenerated after correcting the earlier upward rounding. The correction preserves the original permutations, all model predictions and Table 2.
 
 Use the project Python 3.11 environment from the repository root. The commands below assume fresh output directories. The default full run uses four concurrent rotations, two XGBoost threads per fit and the existing grouped splits. Use the same thread count when reproducing results.
 
 ```powershell
-.\.venv\Scripts\python.exe -m src.stage7_xgb --full --jobs 4 --threads 2
-$env:OPENBLAS_NUM_THREADS = '1'
-$env:MKL_NUM_THREADS = '1'
-.\.venv\Scripts\python.exe -m src.mine_linear_models --features data/processed/features.csv --run-all --output results/2026-12-16/alperen-linear-check
-.\.venv\Scripts\python.exe -m src.stage7_linear_check
-.\.venv\Scripts\python.exe -m src.stage7_report
+.\.venv\Scripts\python.exe -m src.stage7_xgb --full --jobs 4 --threads 2 --output .venv/stage7-refit
+.\.venv\Scripts\python.exe -m src.stage7_report --run .venv/stage7-refit --output .venv/stage7-review
 ```
 
 For a smoke test use `python -m src.stage7_xgb --pilot` (repeat 1, fold 1 in each rotation). The report rejects pilot and unfinished training runs. Use `--output` to direct a fresh training run elsewhere and pass that directory to the report with `--run`. Saved per-fold models and intermediate CSV files are local. Refit to regenerate the TreeSHAP plots from scratch.
@@ -34,7 +32,7 @@ The common runner accepts the named reader, D_B target and grouped split metadat
 
 The report accepts `--team DIR --output NEW_DIR`. Put complete predictions.csv.gz files under DIR/A, DIR/B-doctor1, DIR/B-doctor2, DIR/B-doctor3 with distinct filenames per submission. Each file must contain one rotation, the shared schema and one or more of RF, CNN, Ridge, Ridge_Raters and Logistic. Logistic uses D_high as target and y_true, with positive-class probability in probability and y_score. Ridge_Raters supplies predicted_doctor1 through predicted_doctor3 in A, or the two unknown heads in B. Each delivered model must cover all 11,103 held-out rows exactly once and match reader-specific labels, keys and seeds. Run the report into a fresh directory when any team delivery arrives.
 
-Scenario A uses the three tracked submissions by default. Supplemental B integration checks use Mine's fold-local linear functions and remain provisional. Team files take precedence. Missing models and independent checks are identified in coverage.csv. No RF or CNN predictions are imputed.
+The default report uses official submissions in both scenarios. Files supplied with `--team` override the corresponding predictions for exploratory checks. Use the default inputs to reproduce the checked tables.
 
 ## Reading the files
 
