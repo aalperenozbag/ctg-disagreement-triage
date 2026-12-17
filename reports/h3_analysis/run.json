@@ -1,0 +1,105 @@
+{
+  "status": "final_validated",
+  "analysis": "H3",
+  "bootstrap_repetitions": 2000,
+  "bootstrap_seed": 42,
+  "confidence_level": 0.95,
+  "confidence_interval_type": "pointwise",
+  "analysis_scope": "exploratory",
+  "model_retraining": false,
+  "threshold_refitting": false,
+  "source_hashes": {
+    "bootstrap_summary.csv": "394133aa6c1a80c504cae8de60a4e75b955c7b170bf4e94d8a1a5bbad77b5d4e",
+    "high_low_contrasts.csv": "c510374e32510e8a344176d42651e7290dadaed76340dfd2c027b6262df48439",
+    "train_only_sensitivity.csv": "81267caa2b28376b15785da8a7698dc921e93909b4b6c6c3b4f5a60e7ebaef56"
+  },
+  "visual_review": "passed",
+  "figure_c_axis_correction": true,
+  "independent_validation": "passed",
+  "validated_point_estimates": 264,
+  "validated_confidence_intervals": 264,
+  "validated_paired_contrasts": 264000,
+  "bootstrap_resampling_rerun": true,
+  "team_protocol_approval": "pending",
+  "reproducibility_test": "passed",
+  "source_artifact_hashes": {
+    "descriptive_segment_errors.csv": "73db28287cc8dc261617100975dd81f14ac99532a909c1aaac2a5494d660d7f3",
+    "train_only_segment_errors.csv": "1c68ff04d4b6615b3d5c90248009c5c57839c837880a0c6426b4ba8b0414556d",
+    "model_error_contrasts.csv": "f104008413be47c663a3d8cbaa00906948f32dade7e20208bd8c5be0f277e0f4",
+    "model_error_group_summary.csv": "b4860b609c72dd2e12cd1f61ea61cd566a283292eb63c6390af1bc0ba5d77739",
+    "model_error_statistical_tests.csv": "bb770c55c870921b95ad70a0703113283bb42fa49dbd58dc226758bcfabc3113",
+    "bootstrap_draws.csv.gz": "7d89cdc42f5469c6c9932501d9e0b4ab013dd12c72d4bb6a2db6696edaea54d1",
+    "bootstrap_summary.csv": "394133aa6c1a80c504cae8de60a4e75b955c7b170bf4e94d8a1a5bbad77b5d4e",
+    "high_low_contrasts.csv": "c510374e32510e8a344176d42651e7290dadaed76340dfd2c027b6262df48439",
+    "train_only_sensitivity.csv": "81267caa2b28376b15785da8a7698dc921e93909b4b6c6c3b4f5a60e7ebaef56"
+  },
+  "original_figure_manifest_sha256": "27219e38a35977c66401adda351be7d3c014ce218c21014fe6363dc38d7ca816",
+  "compression": {
+    "descriptive_segment_errors.csv.gz": {
+      "original_sha256": "73db28287cc8dc261617100975dd81f14ac99532a909c1aaac2a5494d660d7f3",
+      "lossless_verified": true
+    },
+    "train_only_segment_errors.csv.gz": {
+      "original_sha256": "1c68ff04d4b6615b3d5c90248009c5c57839c837880a0c6426b4ba8b0414556d",
+      "lossless_verified": true
+    }
+  },
+  "figure_delivery": {
+    "generator": "src/h3_figures.py",
+    "generator_sha256": "b39425182a31f3f3aed4572a5054e659dfeafb08c4e9566bdcda072d7b3b6070",
+    "png_figures": 5,
+    "pdf_figures": 5,
+    "png_visual_review": "passed",
+    "pdf_visual_review": "not_performed",
+    "figure_c_shared_y_limit": [
+      0,
+      4
+    ],
+    "figure_a_panel_specific_y_scales": true,
+    "figure_e_point_estimates_only": true,
+    "publication_tables_preserved": true,
+    "bootstrap_recomputation": false,
+    "model_retraining": false
+  },
+  "clinical_expert_review": "not_performed",
+  "external_validation": "not_performed",
+  "implementation_hashes": {
+    "src/h3_analysis.py": "fa6c232f31051d26c0c4ac3dfc30d66ace90388fa2b63d40b2292befb7e80881",
+    "src/run_h3_analysis.py": "5755ac708c53ceba15b3abe4658a3dbe3e83916afe8dfa83fb8cdcdbd8068451",
+    "src/run_h3_bootstrap.py": "b09cb20383f9c11d90eb38549cf2b02580feb47f2aea1741006bd611b101d711",
+    "src/h3_figures.py": "b39425182a31f3f3aed4572a5054e659dfeafb08c4e9566bdcda072d7b3b6070",
+    "tests/test_h3_analysis.py": "2c4f58ef85eaddc51979a3b2ebde9f3eab79d47453aad1f1c73c61e7de4aa2a2",
+    "tests/test_h3_delivery.py": "bee392b50a3fb85405f162b4ac1d02164b9ddc98c83d706cb3ae68577786c5e9",
+    "docs/h3-analysis-methodology.md": "38b7bde35f6b2c260648dd1d102c450d352c331cf8e874e38cb606045dcb37cc"
+  },
+  "delivery_file_count": 26,
+  "checksummed_artifact_count": 25,
+  "scientific_report": {
+    "file": "findings.md",
+    "sha256": "da8d59a60611efb553f411ce6ce499b029dd9dd1d4344c39487badde0560de57",
+    "sections": 12,
+    "word_count": 1707,
+    "line_count": 344
+  },
+  "validation_summary": {
+    "point_estimates": 264,
+    "confidence_intervals": 264,
+    "paired_bootstrap_contrasts": 264000,
+    "reproduced_bootstrap_estimates": 528000,
+    "reproduced_high_low_contrasts": 44,
+    "sensitivity_comparisons": 20,
+    "publication_tables": 4,
+    "automated_tests_previously_passed": 71,
+    "png_figures": 5,
+    "pdf_figures": 5,
+    "model_retraining": false
+  },
+  "environment": {
+    "python": "3.11.18",
+    "platform": "macOS-26.2-arm64-arm-64bit",
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "scipy": "1.15.3",
+    "matplotlib": "3.10.3"
+  }
+}
