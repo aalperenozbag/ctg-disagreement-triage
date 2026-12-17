@@ -25,6 +25,11 @@ FOLD = ["repeat", "outer_fold"]
 MEMBERS = [f"mean_seed_{i}" for i in range(5)]
 
 
+def s1_score(predicted_mean, training_median):
+    """Rank predictions by proximity to the outer training doctoravg median."""
+    return -(predicted_mean - training_median).abs()
+
+
 def rotation(signals, targets, reader):
     """Build inputs for one rotation without exposing any other score."""
     if reader not in ["", *SCORES] or not signals.columns.str.startswith(("fhr_", "ua_", "afm_")).all():
@@ -56,12 +61,15 @@ def fit_models(fold, X, means, config, threads):
 
     seeds = list(range(fold.seed, fold.seed + 5))
     controls = pd.DataFrame(index=test.index)
+    train_means = means.loc[train.index]
+    if not np.isfinite(train_means).all():
+        raise ValueError("Nonfinite training doctoravg")
     for name, seed in zip(MEMBERS, seeds):
         reg = make_xgb(config["pilot"], config, seed, config["k2_trees"], threads)
-        reg.fit(train, means.loc[train.index])
+        reg.fit(train, train_means)
         controls[name] = reg.predict(test).astype(float)
     controls["predicted_doctoravg"] = controls[MEMBERS].mean(axis=1)
-    controls["S1"] = -(controls.predicted_doctoravg - 50).abs()
+    controls["S1"] = s1_score(controls.predicted_doctoravg, train_means.median())
     controls["S2"] = controls[MEMBERS].var(axis=1, ddof=1)
     controls["S3"] = test[["fhr_missing_ratio", "ua_missing_ratio"]].mean(axis=1, skipna=False) * 100
     controls["S4"] = controls["y_pred"] = prediction
@@ -80,8 +88,8 @@ def run_rotation(reader, signals, targets, folds, config, threads, output, pilot
     indexed = targets.set_index("sequence_id")
     X, target, expected = rotation(signals, indexed, reader)
     np.testing.assert_allclose(indexed.loc[X.index, target], expected, atol=1e-10)
-    means = indexed[SCORES].mean(axis=1)
-    np.testing.assert_allclose(indexed.doctoravg, means)
+    means = indexed.doctoravg
+    np.testing.assert_allclose(means, indexed[SCORES].mean(axis=1))
     settings, extras = [], []
 
     def fit(fold):

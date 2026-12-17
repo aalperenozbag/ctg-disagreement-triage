@@ -1,0 +1,4 @@
+device,inner_fold,best_epoch,stopped_epoch,best_validation_mae,fit_seconds,early_stopped,train_size,validation_size
+cpu,1,40,55,1.5086870193481445,693.9874520409794,True,1894,852
+cpu,2,18,33,1.3239372968673706,441.651005791995,True,1675,1071
+cpu,3,60,75,1.435758113861084,1041.498906334018,True,1923,823

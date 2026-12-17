@@ -10,6 +10,8 @@ from src.stage7_table import (
     BUDGETS, MATCH, budget_inputs, random_selection, reference, resampled_metrics, validate,
 )
 from src.stage7_xgb import SCORES, fit_models, rotation
+from src.stage7_report import OUT, REPORT
+from src.stage7_xgb import FOLDS_PATH, TARGETS_PATH
 from src.train import FoldContext
 
 
@@ -27,6 +29,9 @@ class Stage7Tests(unittest.TestCase):
             self.assertEqual(list(x), [*self.X, reader])
             self.assertEqual(target, "D_B_" + reader)
             np.testing.assert_allclose(y, expected)
+            changed = self.t.copy()
+            changed[[r for r in SCORES if r != reader]] = 99.
+            pd.testing.assert_frame_equal(x, rotation(self.X, changed, reader)[0])
         self.assertEqual(list(rotation(self.X, self.t, "")[0]), list(self.X))
         with self.assertRaises(ValueError):
             rotation(self.X.assign(doctoravg=0), self.t, "doctor1")
@@ -56,9 +61,39 @@ class Stage7Tests(unittest.TestCase):
         self.assertEqual(len(tune.call_args.args[3]), 6)
         self.assertEqual(calls, [(list(train), list(train), i) for i in (42,42,43,44,45,46)])
         np.testing.assert_allclose(result.S2, 2.5)
-        np.testing.assert_allclose(result.S1, -6)
+        np.testing.assert_allclose(result.S1, -34)
         np.testing.assert_allclose(result.S3, 15)
         self.assertTrue(result.index.equals(test))
+
+    def test_s1_ignores_held_out_means(self):
+        t = self.t.reset_index().assign(doctoravg=np.arange(24, dtype=float))
+        folds = build_folds(t[["sequence_id", "source_record_group"]])
+        subset = folds.query("repeat == 1 and outer_fold == 1")
+        train = subset.query("outer_role == 'train'").sequence_id
+        center = t.loc[t.sequence_id.isin(train), "doctoravg"].median()
+        t.loc[~t.sequence_id.isin(train), "doctoravg"] = 100.
+        np.testing.assert_allclose(reference(subset, t, "").s1_center, center)
+
+    def test_published_s1_uses_training_medians_and_id_ties(self):
+        means = pd.read_csv(TARGETS_PATH).set_index("sequence_id").doctoravg
+        folds = pd.read_csv(FOLDS_PATH)
+        centers = pd.read_csv(REPORT / "s1_centers.csv").set_index(["repeat", "outer_fold"])
+        self.assertEqual(len(centers), 15)
+        for label in ["A", *["B-" + reader for reader in SCORES]]:
+            raw = pd.read_csv(OUT / label / "predictions.csv.gz", float_precision="round_trip")
+            scores = pd.read_csv(REPORT / label / "budget_inputs.csv.gz", float_precision="round_trip")
+            rows = raw.merge(scores, on=MATCH, validate="1:1", suffixes=("_raw", ""))
+            self.assertEqual(len(rows), 11103)
+            for key, group in rows.groupby(["repeat", "outer_fold"]):
+                train = folds[(folds.repeat == key[0]) & (folds.outer_fold == key[1])
+                              & (folds.outer_role == "train")]
+                center = np.median(means.loc[train.sequence_id])
+                self.assertAlmostEqual(centers.loc[key, "s1_center"], center)
+                distance = np.abs(group.predicted_doctoravg.to_numpy() - center)
+                np.testing.assert_allclose(group.S1_raw, -distance, rtol=0, atol=1e-12)
+                np.testing.assert_array_equal(group.S1, group.S1_raw)
+                order = np.lexsort((group.sequence_id.to_numpy(), distance))
+                np.testing.assert_array_equal(group.S1_rank.to_numpy()[order], np.arange(1, len(group)+1))
 
     def test_weights_match_expanded_rows_including_ties(self):
         p = pd.DataFrame(dict(y_true=[1.,1.,3.,2.,4.], y_pred=[2.,2.,1.,3.,4.],
