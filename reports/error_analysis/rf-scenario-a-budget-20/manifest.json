@@ -1,0 +1,78 @@
+{
+  "analysis": "review_selection_errors",
+  "artifact_checksums_sha256": "cc6adcc1a9cd2eb26c8c1593651ad02569407ca0bd51f2c99a63a0fb177974b0",
+  "artifact_count": 88,
+  "budget_pct": 20,
+  "clinical_diagnosis": false,
+  "created_at": "2026-12-18T09:58:57.916906+00:00",
+  "experiment_id": "rf-scenario-a-budget-20",
+  "figure5_created": true,
+  "git_branch": "ceyda-turn7-error-analysis",
+  "git_commit": "0a0c60c88d7a51d9c315d1910c529fccaec653a5",
+  "git_working_tree": "?? reports/channel_ablation_bootstrap_pilot/",
+  "inputs": {
+    "features": {
+      "path": "/Users/ceydanur/Downloads/ctg-analysis-infra/data/processed/features.csv",
+      "sha256": "e6d12a64a08251bdfb5ff8666e331668c68ceda2610f996ad57870aee9f41e88"
+    },
+    "folds": {
+      "path": "/Users/ceydanur/Downloads/ctg-analysis-infra/results/folds.csv",
+      "sha256": "555edcfd846c0c14012491ecd83c97154dc214fa2eaac9f7424fb7adf1fef433"
+    },
+    "predictions": {
+      "path": "/Users/ceydanur/Downloads/ctg-analysis-infra/results/2026-12-16/ceyda-rf-scenario-a/predictions.csv.gz",
+      "sha256": "339211546a6d458df89ca9e4f1ca95794bd9aa80db0390cdfaf10aa5b7656d11"
+    },
+    "raw_signals": {
+      "path": "/Users/ceydanur/Downloads/ctg-analysis-infra/data/processed/firat_ctg.pkl",
+      "sha256": "298965dd1431893bc26a42a9ad246fdfcb63a1489f64fddbaf3ce454d42399bb"
+    },
+    "targets": {
+      "path": "/Users/ceydanur/Downloads/ctg-analysis-infra/results/targets.csv",
+      "sha256": "af620724979f86d0ce20e7ec19b942a00216bc17762324631f3f2e4201f92d5a"
+    }
+  },
+  "model": "RF",
+  "model_retraining": false,
+  "numpy": "2.2.6",
+  "pandas": "2.2.3",
+  "prediction_count": 11103,
+  "python": "3.11.18",
+  "reader": "",
+  "repeat_detail_count": 120,
+  "requested_per_type": 20,
+  "sample_rate_assumed_hz": 1.0,
+  "scenario": "A",
+  "schema_version": 1,
+  "selected_examples": 40,
+  "sources": {
+    "budget_metrics": {
+      "path": "/Users/ceydanur/Downloads/ctg-analysis-infra/src/budget_metrics.py",
+      "sha256": "76a7dd0b07ef6974bef45d95178142fbaddc1f08ffda4f90e595a0a7c2d1bd35"
+    },
+    "cnn_data": {
+      "path": "/Users/ceydanur/Downloads/ctg-analysis-infra/src/cnn_data.py",
+      "sha256": "607663c324fce480fefd85a548367be3491c0b428e306085309cb1e52faffd8c"
+    },
+    "error_analysis": {
+      "path": "/Users/ceydanur/Downloads/ctg-analysis-infra/src/error_analysis.py",
+      "sha256": "b1c8fa59874b9a45cb7b330184ebe42f020b21169afe2dd45d0457afa11d680d"
+    },
+    "experiment_utils": {
+      "path": "/Users/ceydanur/Downloads/ctg-analysis-infra/src/experiment_utils.py",
+      "sha256": "e92c1e9042a68ad59a411935b957d64b53321146b9f336dd96a7a740f94294be"
+    },
+    "h3_analysis": {
+      "path": "/Users/ceydanur/Downloads/ctg-analysis-infra/src/h3_analysis.py",
+      "sha256": "fa6c232f31051d26c0c4ac3dfc30d66ace90388fa2b63d40b2292befb7e80881"
+    },
+    "stage7_table": {
+      "path": "/Users/ceydanur/Downloads/ctg-analysis-infra/src/stage7_table.py",
+      "sha256": "c1860f9443ba8594d628679ce04e519b2dcf2ebb3b7b42dddfdd161b6eac450f"
+    }
+  },
+  "status": "completed",
+  "target": "D_SD",
+  "unique_groups_per_type": true,
+  "unique_segments": 3701
+}

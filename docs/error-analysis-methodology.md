@@ -555,3 +555,193 @@ The infrastructure is prepared for Turn 6 execution.
 Full repository regression status: PASS.
 
 All 272 repository tests passed in 239.296 seconds, with zero failures, zero errors and zero skipped tests.
+
+
+## 22. Real error analysis execution record
+
+### 22.1 Execution status
+
+The scientific error analysis was executed on
+December 18, 2026, using existing held-out predictions.
+
+The remaining experimental task was completed
+without additional model training.
+
+The pending execution items listed in Section 21
+describe the historical Turn 4 status and are
+superseded by this execution record.
+
+### 22.2 Selected configuration
+
+- Model: Random Forest.
+- Channel condition: Full.
+- Scenario: A.
+- Target: D_SD.
+- Review budget: 20%.
+- Requested examples: 20 per error category.
+- Source group diversity restriction: enabled.
+- Model retraining: none.
+
+The model and budget were selected before inspecting
+the real error examples.
+
+The configuration remains subject to academic approval.
+
+### 22.3 Input validation
+
+All official input checksum validations passed:
+
+- Workbook.
+- Folds.
+- Targets.
+- Features.
+- Configuration.
+
+The analysis preserved the official repeated nested
+cross-validation structure and validated:
+
+- 11,103 held-out prediction records.
+- 3,701 unique segments.
+- 1,357 source record groups.
+- 15 outer folds.
+
+### 22.4 Real example selection
+
+The existing deterministic selection protocol was
+applied without modifying the ranking criteria.
+
+The completed analysis selected:
+
+- 20 missed-high segments.
+- 20 false-alarm segments.
+- 40 unique segments.
+- 39 distinct source record groups.
+- 120 repeat-specific detail records.
+
+All 40 selected examples exhibited their corresponding
+error type across all three cross-validation repeats.
+
+No segment appeared in both error categories.
+
+One source record group was represented in both
+categories by different segments.
+
+The within-category source group diversity restriction
+was satisfied for all selected examples.
+
+### 22.5 Review-selection performance
+
+Across the repeated held-out prediction records:
+
+| Category | Count |
+|---|---:|
+| True positive | 1873 |
+| Missed high | 343 |
+| False alarm | 343 |
+| True negative | 8544 |
+
+Mean outer-fold Recall@20%: 0.847175.
+
+Mean outer-fold Precision@20%: 0.844570.
+
+Repeated predictions are not independent observations.
+
+### 22.6 Artifact generation and verification
+
+The real analysis generated:
+
+- Six analysis CSV tables.
+- 40 individual PNG plots.
+- 40 individual PDF plots.
+- Figure 5 in PNG and PDF formats.
+- Artifact checksum table.
+- Run manifest.
+
+All 88 checksummed artifacts passed verification.
+
+The original analysis outputs were preserved during
+the subsequent descriptive review.
+
+### 22.7 Individual descriptive review
+
+All 40 selected examples received individual
+descriptive signal annotations.
+
+The annotations were matched to official segment
+identifiers and stored with prediction errors and
+existing numerical signal features.
+
+Additional descriptive statistics were calculated
+directly from the selected examples.
+
+The review produced:
+
+- individual_case_review.csv
+- error_pattern_summary.csv
+
+These annotations are not clinically validated
+CTG interpretations.
+
+### 22.8 Scientific findings
+
+The selected false-alarm examples exhibited:
+
+- Higher mean FHR missingness.
+- Higher mean FHR standard deviation.
+- Longer maximum missing intervals on average.
+
+The selected missed-high examples exhibited:
+
+- A higher mean percentage of FHR values above 160 bpm.
+- Larger mean absolute prediction errors.
+
+Prolonged constant UA regions were observed in both
+categories.
+
+AFM missingness remained high in both categories.
+
+These findings are descriptive and restricted to the
+selected examples. They do not establish causality,
+population-level differences or clinical diagnoses.
+
+### 22.9 Reproducibility and artifact locations
+
+Original analysis:
+
+    reports/error_analysis/rf-scenario-a-budget-20/
+
+Additional descriptive review:
+
+    reports/error_analysis_review/rf-scenario-a-budget-20/
+
+Scientific findings:
+
+    docs/error-analysis-findings.md
+
+See [Scientific Findings](error-analysis-findings.md)
+for detailed results, individual examples, Figure 5
+caption and limitations.
+
+### 22.10 Completion status
+
+Completed:
+
+- Real held-out prediction validation.
+- Deterministic selection of 40 error examples.
+- Individual signal visualization.
+- Figure 5 generation.
+- Artifact integrity verification.
+- Individual descriptive review.
+- Numerical pattern summaries.
+- Scientific findings documentation.
+
+Pending:
+
+- Academic approval of model and review budget.
+- Independent clinical expert assessment.
+- Final publication figure approval.
+- Final manuscript integration.
+
+The technical and descriptive analysis tasks are
+complete. No additional model training is required
+for this completed configuration.
