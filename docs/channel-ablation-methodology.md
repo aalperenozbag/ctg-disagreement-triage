@@ -388,8 +388,151 @@ Permanent RF and CNN ablation regression tests: passed.
 
 Final repository-wide regression validation: passed.
 
-Real channel ablation training: not started.
+Real channel ablation training: completed.
 
-Scientific channel contribution conclusions: pending.
+New ablation experiments: 16/16 completed.
 
-Final experiment roster and academic approval: pending.
+Legacy full-channel baselines: 8/8 reused after compatibility checks.
+
+Scientific experiment results: 24/24 available.
+
+Paired source-group bootstrap analysis: completed.
+
+Visualization and result table generation: completed.
+
+Scientific channel contribution findings: documented separately.
+
+Final academic approval: pending.
+
+
+## 20. Turn 6 execution record
+
+### 20.1 Completed experiments
+
+| Model | Scenario | New runs | Legacy baselines | Total |
+|---|---|---:|---:|---:|
+| RF | A | 2 | 1 | 3 |
+| RF | B | 6 | 3 | 9 |
+| CNN | A | 2 | 1 | 3 |
+| CNN | B | 6 | 3 | 9 |
+| Total | | 16 | 8 | 24 |
+
+- 3,701 CTG segments.
+- 1,357 source-record groups.
+- 15 outer folds per experiment.
+- 360 evaluated outer folds.
+- 266,472 held-out prediction rows.
+
+### 20.2 Data and baseline compatibility
+
+All 24 experiments passed official held-out segment,
+target and group alignment checks.
+
+The official workbook, folds, targets, features and
+configuration passed input integrity validation.
+
+Eight legacy full-channel baselines were reused after
+compatibility checks.
+
+General CPU-MPS numerical equivalence has not been established.
+
+### 20.3 CNN execution configuration
+
+- Device: MPS.
+- CPU threads: 4.
+- Maximum epochs: 100.
+- Batch size: 32.
+- Crop length: 900.
+- Dropout: 0.3.
+- Optimizer: Adam.
+- Learning rate: 0.001.
+- Huber loss delta: 1.
+- Early stopping patience: 15.
+- Selection criterion: inner MAE.
+- Outer refit: median selected inner-fold epoch count.
+
+Academic confirmation remains pending.
+
+### 20.4 Executed bootstrap methodology
+
+| Parameter | Value |
+|---|---|
+| Resampling unit | Source-record group |
+| Bootstrap replications | 2,000 |
+| Seed | 42 |
+| Confidence level | 95% |
+| Interval method | Percentile |
+| Aggregation | Equal-weight outer-fold mean |
+| Paired resampling | Yes |
+| Fixed predictions | Yes |
+| Model retraining | No |
+| Multiple comparison adjustment | No |
+| Difference direction | Candidate minus baseline |
+
+### 20.5 Bootstrap results
+
+- 24 pairwise channel comparisons.
+- 96 available metric-specific difference intervals.
+- 66 nominal intervals excluding zero.
+- 30 nominal intervals including zero.
+- 192,000 bootstrap metric-difference rows.
+- 2,000 valid draws per comparison and metric.
+
+All 96 difference intervals were recomputed and verified
+from the stored bootstrap draws.
+
+### 20.6 Numerical validation
+
+The initial matrix-based weighted-mean calculation
+produced runtime warnings.
+
+An explicit weighted-sum alternative passed 720 numerical
+comparisons across all 24 experiments.
+
+The maximum observed absolute difference was 2.55e-11.
+
+The alternative was applied locally in the analysis script.
+The shared bootstrap implementation was not modified.
+
+The final pilot and full analysis completed with runtime
+warnings configured as errors.
+
+### 20.7 Generated artifacts
+
+- src/analyze_channel_ablation.py
+- src/visualize_channel_ablation.py
+- reports/channel_ablation_analysis/bootstrap_manifest.json
+- reports/channel_ablation_analysis/visualization_manifest.json
+- Paired bootstrap confidence interval table.
+- Compressed bootstrap draws.
+- 15 figures at 300 DPI.
+- Four result tables.
+
+### 20.8 Scientific interpretation
+
+UA-related predictive contributions were more consistent
+for Random Forest than for CNN.
+
+AFM-related contributions varied across models and tasks.
+
+AFM findings concern observation availability and data
+quality rather than fetal movement dynamics.
+
+Detailed results are available in
+[channel-ablation-findings.md](channel-ablation-findings.md).
+
+### 20.9 Limitations and approval status
+
+Confidence intervals are nominal and not adjusted for
+multiple comparisons.
+
+Fixed-prediction bootstrap intervals do not capture the
+full uncertainty associated with model retraining.
+
+Channel ablation does not establish causal or clinical
+importance.
+
+Computational analysis and artifact generation are complete.
+
+Final academic approval, comparison-family decisions
+and supervisor review remain pending.

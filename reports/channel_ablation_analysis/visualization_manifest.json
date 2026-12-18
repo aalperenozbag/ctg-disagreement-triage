@@ -1,0 +1,28 @@
+{
+  "source_manifest_sha256": "0da17e1ea901655244a1e1dd9aa0f2e9aeee75c90423a5cbfbbc6cba6ebc8252",
+  "script_sha256": "64c8d67153151375eab41d74e768e58809e9cacffa83127b718956131aa40dea",
+  "dpi": 300,
+  "figures": 15,
+  "tables": 4,
+  "output_sha256": {
+    "figures/afm_availability_contribution_mae.png": "991b66562d18f3b5207b237316b902914d7bd510708d77def6872156969b2147",
+    "figures/channel_performance_mae.png": "852f7afbb8e386a50238f265564b4bbfdbb17ae198f6bfe6c358abc311203625",
+    "figures/channel_performance_pr_auc_ap.png": "516ea4e2138a8fa108792e53463f5756a87549f85897dba5e16c8a76c7d38232",
+    "figures/channel_performance_rmse.png": "3e5d80ff40451229ac81c0364aa10a68f763a52ecf6c634badbf94c6bd54d7fa",
+    "figures/channel_performance_spearman.png": "4766bbe00253fa49a98ee91b5962699c9881232d9fdce4607efcfbb9dbb4dde7",
+    "figures/rf_cnn_channel_comparison_mae.png": "091ad32fe7920c5173c5b7ac7bfe6eb2d7009e65519e4260a77d2e22ff527405",
+    "figures/scenario_a_forest_mae.png": "8eaeb21af863971221075b1f1a1740237be7d6f03b669941d5cffb12ba961b2d",
+    "figures/scenario_a_forest_pr_auc_ap.png": "65425599f44a114dfc69f158a90a3ae18392c6654b093984904dd27f9ebc501e",
+    "figures/scenario_a_forest_rmse.png": "865405ffab294f1cb3a1b19387710838cd21fdffdc2df81a142a30aa3aa6e84e",
+    "figures/scenario_a_forest_spearman.png": "9249dc27da694e6bd270956b74708d309496bbe5c911691fe21dce7468c85df9",
+    "figures/scenario_b_forest_mae.png": "29981626e98509289f441fb1a82eeb98d751d839c4e48e8557192149b76d77a6",
+    "figures/scenario_b_forest_pr_auc_ap.png": "9093e28959770b09529c656584376f3f7de0418e938a646156e2ab759377e6ae",
+    "figures/scenario_b_forest_rmse.png": "3c64e11923c23196e11103f0bf00acc26707bf89d4529aedd294a01c75f315fb",
+    "figures/scenario_b_forest_spearman.png": "0e56568a23054e6b03be4cf15f30b91ec76479003e6e239b043290f19274578d",
+    "figures/ua_contribution_mae.png": "91fbfab7055caddeb36322b5a7e6e5feb1e324e0c4f31249ef03a97b622910c9",
+    "tables/channel_performance_long.csv": "6e7b637da3c25f38136ab7a1d9fff01c9fd70caf57a18e7b4529d4a768409058",
+    "tables/channel_performance_summary.csv": "fb0291595b175fce365bd1ea4acbc5e66e31cdbdd1bcc7cc71c78d34d28f7cf8",
+    "tables/scenario_a_bootstrap_results.csv": "a684d8628f23341e6be4f2785ad825a172e653c7cc4acf8f581454d936954c92",
+    "tables/scenario_b_bootstrap_results.csv": "e9b5f359fac26d3d4d23dec7ca60b2a4a05d9fdd0dff140147d05acf1948e05c"
+  }
+}
