@@ -2,7 +2,7 @@
 
 How many high-disagreement cardiotocography (CTG) segments can a team identify if it can review only a fraction of the recordings? We evaluated ranking strategies on held-out segments from a retrospective dataset. With a **10% review budget**, the direct XGBoost ranking captured **49.58%** of high-disagreement segments in the primary scenario. Random selection captured 9.97% on average over 1,000 permutations.
 
-[Model comparison](results/2026-12-16/alperen-stage7-report/table2.md) · [Review budgets](results/2026-12-17/alperen-turn5/table3.md) · [Budget curves](reports/turn5_budget_final/findings.md) · [Reproduction checks](reports/alperen-reproduction-2026-12-18.md)
+[Model comparison](results/2026-12-16/alperen-stage7-report/table2.md) · [Review budgets](results/2026-12-17/alperen-turn5/table3.md) · [Budget curves](reports/turn5_budget_final/findings.md) · [Error analysis](docs/error-analysis-findings.md) · [Reproduction checks](reports/alperen-reproduction-2026-12-18.md)
 
 ## What the models predict
 
@@ -60,7 +60,19 @@ Choose a fresh output directory for each run. The command refuses to overwrite a
 - `models/table2.md` contains the model comparison. Rotation subdirectories include calibration curves and Brier scores.
 - `table3.md` contains the final budget results. The separate `budget-preview/` directory holds intermediate point estimates.
 
-### 4. Run the tests
+### 4. Reproduce Figure 5 and the error examples
+
+The exploratory error analysis uses the **full-channel Random Forest in Scenario A at a 20% budget**. The opening result uses XGBoost at 10%. Keep these experiments separate when comparing results.
+
+```powershell
+& $python -m src.error_analysis --predictions results/2026-12-16/ceyda-rf-scenario-a/predictions.csv.gz --model RF --scenario A --budget 20 --n-per-type 20 --output .venv/errors --run
+```
+
+Use a new output directory. This rebuilds six data tables, [Figure 5](reports/error_analysis/rf-scenario-a-budget-20/figures/figure5.pdf) and 40 case plots from the submitted predictions and local signals. The [individual observations](reports/error_analysis_review/rf-scenario-a-budget-20/individual_case_review.csv) and [pattern summaries](reports/error_analysis_review/rf-scenario-a-budget-20/error_pattern_summary.csv) are separate review files.
+
+Across 15 folds, mean recall was 84.72% and mean precision was 84.46%. Of 11,103 repeated test predictions, 343 high-disagreement records were missed and 343 selected records were below the threshold. The examples cover 20 persistent misses and 20 persistent false alarms across 39 source groups. Each selected segment showed the same error in all three repetitions. These examples are descriptive and await expert assessment.
+
+### 5. Run the tests
 
 ```powershell
 & $python -m unittest discover -s tests -v
@@ -69,7 +81,7 @@ Choose a fresh output directory for each run. The command refuses to overwrite a
 Use discovery from `tests` so the shared test fixtures are importable. The full suite includes CPU-intensive RF and CNN checks. For a shorter check of the final handoffs, run the following command.
 
 ```powershell
-& $python -m unittest tests.test_final_integration tests.test_dec17_validation tests.test_turn5_reconcile tests.test_h3_delivery
+& $python -m unittest tests.test_final_integration tests.test_dec17_validation tests.test_turn5_reconcile tests.test_h3_delivery tests.test_error_delivery
 ```
 
 On Windows, the [Git attributes](.gitattributes) preserve LF endings for H3 files whose exact bytes are recorded in the published manifest. Use a fresh checkout when verifying the release. Do not regenerate expected checksums to silence a failure.
