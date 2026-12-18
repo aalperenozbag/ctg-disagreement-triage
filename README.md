@@ -1,106 +1,119 @@
-# CTG — Predicting Expert Disagreement
+# CTG disagreement triage
 
-Can cardiotocography (CTG) signals help predict which segments experts will score differently? This academic project evaluates whether those predictions can help prioritize segments for a second opinion when review capacity is limited.
+How many high-disagreement cardiotocography (CTG) segments can a team identify if it can review only a fraction of the recordings? We evaluated ranking strategies on held-out segments from a retrospective dataset. With a **10% review budget**, the direct XGBoost ranking captured **49.58%** of high-disagreement segments in the primary scenario. Random selection captured 9.97% on average over 1,000 permutations.
 
-The project uses retrospective data to evaluate a review workflow. Implementation and experiments are planned, and results will be added after validation.
+[Model comparison](results/2026-12-16/alperen-stage7-report/table2.md) · [Review budgets](results/2026-12-17/alperen-turn5/table3.md) · [Budget curves](reports/turn5_budget_final/findings.md) · [Reproduction checks](reports/alperen-reproduction-2026-12-18.md)
 
-## Data and prediction scenarios
+## What the models predict
 
-The [CTG dataset on Zenodo](https://doi.org/10.5281/zenodo.22894097) is the data source specified in the project brief. The brief describes **3,701 segments from 1,357 source recordings**, each with three expert scores and 1,024 samples per channel at 1 Hz. The channels are fetal heart rate (FHR), uterine activity (UA), and fetal movement (AFM).
+The [Fırat CTG dataset](https://doi.org/10.5281/zenodo.22894097) contains 3,701 segments from 1,357 source-record groups. Each segment has three expert scores and 1,024 samples at 1 Hz for fetal heart rate (FHR), uterine activity (UA) and fetal movement (AFM).
 
-| Scenario | Inputs available at prediction time | Target |
-| --- | --- | --- |
-| A — Before the first reading | FHR, UA, and AFM signals | Sample standard deviation of the three expert scores |
-| B — After the first reading | CTG signals and the first expert's score | Mean absolute difference between the first score and the other two scores. Each expert takes a turn as the first reader. |
+| Scenario | Available inputs | Target | S4 recall at 10% (95% CI) |
+| --- | --- | --- | --- |
+| A, primary | Signals only | Sample standard deviation of three scores | 49.58% (46.38–53.45%) |
+| B, supplementary | Signals and one known score | Mean absolute distance from the known score to the other two scores | 49.45% (46.44–53.40%) |
 
-Dataset access, attribution, and reuse are governed by the terms in the Zenodo record.
+Each reader takes a turn as the first reader in B. We average the three rotations within matched folds. The targets differ, so the two recalls cannot establish the benefit of a first reading. These results describe a review workflow in one dataset. Source-record groups have not been verified as patient identifiers. The study has no external validation or clinical outcome endpoint.
 
-## Planned experiments
+## Reproduce the results
 
-1. **Measure expert agreement.** Summarize score distributions, estimate agreement with the intraclass correlation coefficient (ICC) and Krippendorff's alpha, and visualize pairwise differences with Bland–Altman plots.
-2. **Extract signal and quality features.** Compute features for each CTG channel, cross-channel events, missingness, and artifacts. Measure signal quality before interpolation and inspect detected events on 10 sample segments.
-3. **Compare models on identical folds.** Compare the full-feature XGBoost model with a constant prediction, a signal-quality model, and a rule based on the expert mean score predicted from signals. The observed three-expert mean is reserved for a retrospective reference analysis.
-4. **Simulate limited second-review capacity.** Rank held-out segments using predicted disagreement and compare it with random selection, a middle-score rule, model uncertainty, and signal loss. Evaluate review budgets of **5%, 10%, 15%, 20%, 30%, and 50%**.
+Use **Python 3.11** from the repository root. The examples use Windows PowerShell. On macOS or Linux, create the environment with `python3.11 -m venv .venv` and use `.venv/bin/python` for the Python commands.
 
-### Evaluation and reproducibility
-
-- Split by `source_record_group` so segments from the same recording stay together. Use five outer folds, three inner folds for model selection, and three repetitions with recorded seeds.
-- Learn preprocessing parameters and the high-disagreement cutoff within each training partition. In Scenario A, the cutoff is the training partition's 80th percentile of score standard deviation.
-- Report MAE, RMSE, Spearman correlation, and PR-AUC for high disagreement. Report recall@k and precision@k in the budget experiment, along with group-bootstrap confidence intervals.
-- Save fold assignments, experiment settings, and held-out predictions so figures and tables can be regenerated.
-
-## Planned repository layout
-
-| Path | Purpose |
-| --- | --- |
-| `data/raw/` | Local copy of the source data |
-| `data/processed/` | Parsed signals and derived features |
-| `src/` | Data loading, feature extraction, training, and evaluation |
-| `docs/` | Research notes and manuscript materials |
-| `tests/` | Checks for data processing, grouped splits, and evaluation |
-| `config/` | Experiment settings and reproducibility parameters |
-| `notebooks/` | Exploratory analysis and visual checks |
-| `results/` | Fold assignments, predictions, and metrics |
-| `figures/` | Figures for the manuscript and presentation |
-| `data_dictionary.md` | Dataset fields and definitions |
-| `requirements.txt` | Pinned Python dependencies |
-
-## Development setup
-
-The project targets **Python 3.11**. `requirements.txt` pins the direct dependencies for workbook reading, analysis, modeling, and plotting.
-
-From the repository root, create a virtual environment and install the pinned dependencies.
+### 1. Set up a fresh environment
 
 ```powershell
 py -3.11 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+$python = ".\.venv\Scripts\python.exe"
+$env:PYTHONUTF8 = "1"
+& $python -m pip install -r requirements.txt
+& $python -m pip check
 ```
 
-The shared workbook path is `data/raw/CTG_dataset_Zenodo_revised.xlsx`. Run the check below to validate the workbook, summarize source recording groups, and check for overlap in the original benchmark split.
+[requirements.txt](requirements.txt) pins direct dependencies. The [environment snapshot](docs/reproduction-windows-py311.txt) records the complete package versions from the Windows verification run. For that specific environment, add `-c docs/reproduction-windows-py311.txt` to the install command.
+
+### 2. Prepare the local data
+
+Obtain the workbook from the [dataset record](https://doi.org/10.5281/zenodo.22894097) and follow its attribution and reuse terms. Place it at `data/raw/CTG_dataset_Zenodo_revised.xlsx`. Keep the workbook and derived signal cache local.
 
 ```powershell
-.\.venv\Scripts\python.exe src/check_dataset.py --group-histogram figures/segments-per-source-group.png
+& $python -m src.check_dataset
+& $python -m src.load_data
 ```
 
-See the [Week 1 handoff](docs/alperen-week-1.md) for the team schedule and the expected output.
+The second command creates `data/processed/firat_ctg.pkl` from the workbook. The CNN tests require this cache even when exercising synthetic folds. Generate it locally from the trusted source. The [features](data/processed/features.csv), [targets](results/targets.csv) and [fold assignments](results/folds.csv) are already tracked.
 
-## Grouped folds and the K0 baseline
-
-The shared `results/folds.csv` assigns each segment to train or test in each outer fold. On outer training rows, `inner_fold` identifies the inner validation fold. Outer test rows have an empty `inner_fold`. The three repetitions use seeds `42`, `43`, and `44`, and each repetition has five outer folds and three inner folds per outer training partition. Every model uses these shared assignments.
-
-Run the commands below to regenerate the folds and run the Scenario A K0 smoke test.
+The original benchmark splits share 278 source groups. To check how this study keeps groups together and reproduce the training-mean baseline (K0), run the optional commands below. They leave the published folds in place.
 
 ```powershell
-.\.venv\Scripts\python.exe src/split_data.py
-.\.venv\Scripts\python.exe src/train.py
+& $python -m src.split_data --output .venv/folds.csv
+& $python -m src.train --folds .venv/folds.csv --features data/processed/features.csv --output .venv/k0.csv
 ```
 
-K0 predicts the mean training-set `D_SD` for every segment in the corresponding outer test fold. The smoke test derives `D_SD` as the sample standard deviation of the three workbook scores. Each outer training partition sets its own 80th-percentile cutoff for `D_high`. Predictions are saved locally to `results/preds_k0.csv`.
+### 3. Rebuild Tables 2 and 3 without retraining
 
-When shared team outputs are available, pass their paths with `--targets` and `--features` to use the shared `D_SD` values and check that the feature table covers the same segment IDs. The feature check validates alignment. K0 uses its training target mean as the prediction.
+```powershell
+& $python -m src.reproduce_tables --output .venv/reproduction
+```
 
-The [Scenario A feasibility notes](docs/stage-6-feasibility.md) contain the K0–K3 and M1 commands, the signal feature contract, and the preliminary outer-fold comparison.
+Choose a fresh output directory for each run. The command refuses to overwrite an existing directory. It recomputes model metrics and grouped intervals from held-out predictions, rebuilds the strategy inputs and budget metrics, and checks the results against the published files. For Table 3 it reuses the saved paired bootstrap draws to verify intervals, differences, Holm adjustments and the final figure data.
 
-The [shared training API](docs/shared-training-api.md) defines the fold adapter and prediction schema for Random Forest, CNN, and other disagreement regressors.
+- `models/table2.md` contains the model comparison. Rotation subdirectories include calibration curves and Brier scores.
+- `table3.md` contains the final budget results. The separate `budget-preview/` directory holds intermediate point estimates.
 
-## Five-week roadmap
+### 4. Run the tests
 
-| Week | Milestone |
+```powershell
+& $python -m unittest discover -s tests -v
+```
+
+Use discovery from `tests` so the shared test fixtures are importable. The full suite includes CPU-intensive RF and CNN checks. For a shorter check of the final handoffs, run the following command.
+
+```powershell
+& $python -m unittest tests.test_final_integration tests.test_dec17_validation tests.test_turn5_reconcile tests.test_h3_delivery
+```
+
+On Windows, the [Git attributes](.gitattributes) preserve LF endings for H3 files whose exact bytes are recorded in the published manifest. Use a fresh checkout when verifying the release. Do not regenerate expected checksums to silence a failure.
+
+## Experimental design
+
+- **Validation.** Three repetitions (seeds 42, 43, 44) use five grouped outer folds and three inner folds. Each segment appears in one outer test fold per repetition. The high-disagreement label includes scores at or above the outer training 80th percentile of the corresponding target.
+- **Model selection.** The [configuration](config/feasibility.json) records the 90 signal features and XGBoost grid. The [Stage 7 manifest](results/2026-12-16/alperen-stage7/run.json) records the executed configuration, versions, thread count and input hashes. See the [model protocol](docs/stage7-alperen.md) for the distinction between M1 and the S4 fit.
+- **Review capacity.** Rank within each test fold at 5%, 10%, 15%, 20%, 30% and 50%. Round capacity down, retain at least one segment and break ties by ascending sequence ID. Recall is undefined for a fold with no positives.
+- **Uncertainty.** The budget analysis uses 2,000 paired source-group bootstrap draws and pointwise 95% intervals. Holm adjustment covers four contrasts across six budgets per rotation and metric. There is no direct S4 versus S5 test.
+
+| Strategy | Ranking rule |
 | --- | --- |
-| 1 | Literature matrix, research-gap summary, reproducible environment, and data dictionary |
-| 2 | Exploratory analysis, expert agreement estimates, and target definitions |
-| 3 | Grouped fold assignments, signal features, and baseline prototype |
-| 4 | Feasibility comparison and supervisor review to select the primary scenario |
-| 5 | Second-review budget results, English manuscript draft, and final presentation |
+| S0 | Random review. The tables distinguish permutation means from the analytical expectation used for the plotted interval. |
+| S1 | Proximity of the predicted three-reader mean to the outer training median of observed means. In B the ensemble also receives the known score. |
+| S2 | Sample variance across five predictions of the three-reader mean |
+| S3 | Mean raw FHR and UA missing percentage |
+| S4 | Direct XGBoost prediction of disagreement |
+| S5 | Disagreement computed from predicted reader scores, retaining the known score in B |
+| Oracle | Observed disagreement, for retrospective reference only |
+
+## Additional analyses and training
+
+| Question | Evidence |
+| --- | --- |
+| How do missingness and prediction error relate? | [H3 analysis](reports/h3_analysis/findings.md) |
+| How much disagreement remains after reader bias correction? | [H4 analysis](docs/mine/bias-correction-h4.md) |
+| Do alternative targets or cutoffs change the findings? | [Sensitivity analysis](docs/mine/sensitivity-analysis.md) |
+| What do the signal channels contribute? | [RF and CNN channel ablation](docs/channel-ablation-findings.md) |
+| Which features drive XGBoost predictions? How well are probabilities calibrated? | [TreeSHAP, calibration and Brier scores](reports/alperen-2026-12-17-validation.md) |
+
+To refit Stage 7 XGBoost and regenerate TreeSHAP plots, use two new directories. This optional path trains models and requires substantially more time than table reproduction. It uses the other models’ submitted predictions.
+
+```powershell
+& $python -m src.stage7_xgb --full --jobs 4 --threads 2 --output .venv/xgb-fit
+& $python -m src.stage7_report --run .venv/xgb-fit --output .venv/xgb-report
+```
+
+See the [data dictionary](docs/data_dictionary.md), [signal processing method](docs/signal-processing-method.md), [feature definitions](docs/feature-dictionary.md), [feasibility runs](docs/stage-6-feasibility.md) and [shared training API](docs/shared-training-api.md) for upstream procedures.
 
 ## Team
 
 | Member | Responsibilities |
 | --- | --- |
-| Mine | Literature review, expert agreement, statistical evaluation, and manuscript discussion |
-| Ceyda | Signal preprocessing, feature extraction, quality analysis, and figures |
-| Alperen | Grouped validation, model comparison, second-review budget evaluation, and reproducibility |
-
-All three team members contribute to the manuscript and present their work. The manuscript follows IMRaD and uses the TRIPOD+AI checklist for reporting.
-
-Use English for repository documentation, filenames, code comments, and commit messages.
+| Mine | Agreement, statistical evaluation, linear models and sensitivity analyses |
+| Ceyda | Signal processing, RF and CNN experiments, channel ablation and figures |
+| Alperen | Grouped validation, XGBoost, model comparison, review budgets and reproducibility |
