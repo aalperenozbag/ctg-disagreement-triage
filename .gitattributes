@@ -1,0 +1,11 @@
+# The H3 release manifest checks exact file sizes and SHA-256 hashes.
+/reports/h3_analysis/*.csv text eol=lf
+/reports/h3_analysis/*.json text eol=lf
+/reports/h3_analysis/*.md text eol=lf
+/docs/h3-analysis-methodology.md text eol=lf
+/src/h3_analysis.py text eol=lf
+/src/h3_figures.py text eol=lf
+/src/run_h3_analysis.py text eol=lf
+/src/run_h3_bootstrap.py text eol=lf
+/tests/test_h3_analysis.py text eol=lf
+/tests/test_h3_delivery.py text eol=lf
