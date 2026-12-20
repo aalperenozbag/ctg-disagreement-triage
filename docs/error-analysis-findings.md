@@ -301,3 +301,164 @@ or causal explanations for model errors.
 
 Technical execution is complete. Academic approval
 and clinical expert assessment remain pending.
+
+
+---
+
+## Supplementary Analysis: XGBoost and Review Budget Comparison
+
+### Experimental configuration
+
+The original Random Forest error analysis was extended
+to XGBoost under Scenario A using the D_SD target.
+
+Three configurations were evaluated:
+
+- Random Forest at a 20% review budget.
+- XGBoost at a 20% review budget.
+- XGBoost at a 10% review budget.
+
+All analyses used existing held-out predictions.
+No model retraining was performed.
+
+### Review-selection performance
+
+| Model | Budget | TP | FN | FP | TN | Recall (%) | Precision (%) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| RF | 20% | 1873 | 343 | 343 | 8544 | 84.7175 | 84.4570 |
+| XGBoost | 20% | 1924 | 292 | 292 | 8595 | 87.0010 | 86.7086 |
+| XGBoost | 10% | 1093 | 1123 | 11 | 8876 | 49.5799 | 98.9571 |
+
+Recall and precision represent mean outer-fold metrics.
+Confusion counts are aggregated across three repeats
+and five outer folds.
+
+At the same 20% review budget, XGBoost identified
+51 additional high-disagreement prediction records.
+
+Both missed-high and false-alarm counts decreased
+from 343 to 292, corresponding to a descriptive
+relative reduction of 14.87%.
+
+The recall improvement was 2.28 percentage points,
+and the precision improvement was 2.25 percentage points.
+
+These comparisons are descriptive and do not establish
+statistical significance.
+
+### Matched error comparison
+
+All 11,103 prediction records were matched between
+RF and XGBoost using sequence_id and repeat.
+
+Source groups, outer folds, observed targets,
+and high-disagreement labels were aligned.
+
+| Error category | Shared | RF only | XGBoost only |
+|---|---:|---:|---:|
+| Missed-high | 217 | 126 | 75 |
+| False-alarm | 212 | 131 | 80 |
+
+These counts refer to repeated held-out prediction
+records rather than independent segments.
+
+### XGBoost at the 10% review budget
+
+At the 10% budget, XGBoost selected 1,104 prediction
+records, including 1,093 true positives and
+11 false alarms.
+
+Mean outer-fold recall was 49.5799%, while mean
+outer-fold precision was 98.9571%.
+
+This illustrates the trade-off between review
+capacity and the proportion of high-disagreement
+records retrieved.
+
+Twenty missed-high and five false-alarm segments
+were selected for descriptive case analysis.
+
+The smaller false-alarm sample was retained without
+artificial duplication.
+
+### Signal-quality characteristics
+
+Mean characteristics of selected error examples:
+
+| Configuration | Error type | N | FHR missing (%) | FHR SD | Longest FHR gap (s) | Raw FHR jumps | Longest UA constant run (s) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| XGBoost 20% | Missed-high | 20 | 5.09 | 16.2640 | 13.85 | 1.15 | 125.75 |
+| XGBoost 20% | False-alarm | 20 | 12.13 | 20.6585 | 20.20 | 1.55 | 173.15 |
+| XGBoost 10% | Missed-high | 20 | 7.86 | 17.9572 | 20.10 | 1.25 | 179.15 |
+| XGBoost 10% | False-alarm | 5 | 27.75 | 27.5065 | 26.80 | 5.40 | 311.40 |
+
+Selected false-alarm examples exhibited higher mean
+FHR missingness than selected missed-high examples
+under all three evaluated configurations.
+
+For RF at the 20% budget, the corresponding
+missingness values were 11.11% and 4.84%.
+
+This pattern is consistent with an association
+between signal-quality characteristics and selected
+review-selection errors.
+
+However, the examples were deterministically selected
+and are not representative random samples.
+No causal relationship is established.
+
+### Prediction-error characteristics
+
+| Configuration | Mean signed error: missed-high | Mean signed error: false-alarm |
+|---|---:|---:|
+| RF 20% | -2.637618 | 1.549541 |
+| XGBoost 20% | -1.448632 | 1.092953 |
+| XGBoost 10% | -1.218465 | 1.912022 |
+
+The selected missed-high examples showed
+underestimation of expert disagreement, whereas
+the selected false-alarm examples showed
+overestimation on average.
+
+The selected case sets differ across configurations.
+These case-level summaries must not be interpreted
+as unbiased model-wide error estimates.
+
+### Review outputs
+
+Quantitative case reviews were saved under:
+
+- `reports/error_analysis_review/xgboost-scenario-a-budget-20/`
+- `reports/error_analysis_review/xgboost-scenario-a-budget-10/`
+
+Each directory contains:
+
+- `individual_case_review.csv`
+- `error_pattern_summary.csv`
+
+The two XGBoost configurations contain 65 case records
+in total, not necessarily 65 distinct segments.
+
+### Limitations and interpretation
+
+The XGBoost annotations are AI-assisted,
+feature-based descriptive summaries.
+
+Individual visual review and independent clinical
+validation remain pending.
+
+The RF descriptive annotations were also AI-assisted
+and should not be interpreted as independent human
+or clinical assessment.
+
+AFM characteristics represent recorded availability,
+not validated fetal movement intensity.
+
+The five false-alarm examples at the 10% budget
+constitute a particularly small descriptive sample.
+
+Repeated predictions are not statistically independent.
+
+Final academic approval, manuscript integration,
+figure approval, and publication permissions
+remain pending.

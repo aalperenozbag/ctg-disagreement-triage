@@ -745,3 +745,158 @@ Pending:
 The technical and descriptive analysis tasks are
 complete. No additional model training is required
 for this completed configuration.
+
+
+---
+
+## Supplementary Methodology: XGBoost Error Analysis
+
+### Existing prediction source
+
+XGBoost predictions were obtained from:
+
+`results/2026-12-16/alperen-stage7/A/predictions.csv.gz`
+
+The analysis used Scenario A and the D_SD target,
+with review budgets of 20% and 10%.
+
+No additional model training was performed.
+
+### Input and ranking validation
+
+The workbook, folds, targets, features, and
+configuration passed input checksum validation.
+
+Fold and target files were accepted as
+line-ending-equivalent where applicable.
+
+The prediction table contained 11,103 held-out
+records covering 3,701 segments and three repeats.
+
+The y_score and S4 rankings produced identical
+selected sets at both review budgets.
+
+Small numerical differences between these score
+representations were observed, but they did not
+change the selected records at either budget.
+
+### Review-selection procedure
+
+The existing error-analysis implementation was reused.
+
+Within each outer fold, the review capacity was:
+
+`k = max(1, floor(n * budget / 100))`
+
+Records were ranked by descending y_score,
+with ascending sequence_id as the deterministic
+tie-breaking rule.
+
+High-disagreement labels were inherited from the
+existing held-out prediction outputs.
+
+The selection procedure did not use observed
+targets to rank records.
+
+### Matched model comparison
+
+RF and XGBoost prediction records were joined
+using sequence_id and repeat with one-to-one
+validation.
+
+Source record groups, outer folds, observed targets,
+and high-disagreement labels were checked.
+
+All prediction and ranking scores were finite.
+
+Shared and model-specific missed-high and
+false-alarm records were calculated within each
+outer fold at the common 20% review budget.
+
+### Case selection and descriptive review
+
+The existing deterministic case-selection procedure
+was retained, including error persistence,
+ranking criteria, and source-group diversity.
+
+The 20% XGBoost configuration contained:
+
+- 20 missed-high cases.
+- 20 false-alarm cases.
+
+All selected cases in both categories exhibited
+their corresponding error across all three repeats.
+
+The 10% XGBoost configuration contained:
+
+- 20 missed-high cases.
+- 5 false-alarm cases.
+
+All selected missed-high cases exhibited errors
+across all three repeats.
+
+The five false-alarm cases included one case with
+one error, two cases with two errors, and two
+cases with three errors across the repeats.
+
+No cases were artificially duplicated.
+
+Selected examples were joined with the final
+90-feature dataset using sequence_id and
+one-to-one validation.
+
+Fifteen quantitative metrics were summarized
+for each error category.
+
+Summary statistics included the number of cases,
+valid observations, mean, median, standard
+deviation, minimum, and maximum.
+
+Individual notes were generated using measured
+signal-quality and prediction-error characteristics.
+
+The notes are AI-assisted feature-based descriptions,
+not independent clinical assessments.
+
+The RF descriptive annotations were also AI-assisted.
+
+Individual XGBoost visual review remains pending.
+
+### Reproducibility and output integrity
+
+The following artifact counts were independently
+checked against the experiment checksum tables:
+
+| Experiment | Verified artifacts |
+|---|---:|
+| RF 20% | 88 |
+| XGBoost 20% | 88 |
+| XGBoost 10% | 58 |
+| Total | 234 |
+
+Artifact byte counts and SHA-256 hashes passed
+validation.
+
+Quantitative review outputs were stored separately
+from the original experiment artifacts.
+
+Each XGBoost review directory contains an individual
+case table and a 30-row descriptive summary table.
+
+The original experiment artifacts were not modified
+during quantitative review generation.
+
+### Interpretation constraints
+
+The analysis is descriptive.
+
+Selected cases are not representative random samples,
+and repeated prediction records are not independent.
+
+No clinical diagnosis, causal interpretation,
+or statistical superiority claim is established.
+
+Independent clinical validation, individual XGBoost
+visual review, final academic approval, manuscript
+integration, figure approval, and publication
+permissions remain pending.
